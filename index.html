@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Key Request Form</title>
 <meta name="claude:search" content="A bilingual English and French self-service intake form for a key-cutting and locksmith shop covering car keys, house keys and garage door remotes. Customers step through key type, details, photos, verification and contact info while a work-order ticket fills in live with a CAD price estimate, missing items and flags, then send it to the shop via Messenger. Similar to an online repair booking or service request form.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,24 +12,21 @@
 /* VOICE: a tidy shop counter: calm, precise, trustworthy; short plain words.
    IDEA: the workshop job ticket clipped to a key blank on the pegboard.
    PICTURE: the ticket itself, building live as the customer answers, with a brass tag.
-   COLOUR and TYPE: steel blue-black field, white paper, brass #c8962e accent, red only for missing; Inter Tight + Inter.
-   LAYOUT: steel header band; form steps left, sticky ticket right; stacked on phones with progress on top. */
-:root{color-scheme:light dark;
---bg:light-dark(#eef0f1,#101619);--paper:light-dark(#fff,#1a2227);--ink:light-dark(#172026,#e7ecee);
---mute:light-dark(#5d6a72,#93a2aa);--line:light-dark(#d7dde0,#2c383f);--steel:#1d2a31;
---brass:#c8962e;--brass2:light-dark(#8a6416,#e2b75a);--soft:light-dark(#fbf5e8,#2a2416);
---red:light-dark(#b3261e,#ff8a80);--green:light-dark(#1d7a46,#6fd39b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   COLOUR and TYPE: warm sand header, cream ground, white paper, amber #c8661e accent, deep warm brown ink; Inter Tight + Inter. Always light.
+   LAYOUT: sand header band; form steps left, sticky ticket right; stacked on phones with progress on top. */
+:root{color-scheme:light;
+--bg:#faf6f0;--paper:#fff;--ink:#2e2520;--mute:#6f625a;--line:#e8ddd0;--head:#f3e6d4;--steel:#3a2c24;
+--brass:#c8661e;--brass2:#a4500f;--soft:#fdf1e4;--red:#b3261e;--green:#2f7d4f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
-header{background:var(--steel);color:#eef2f3}
+header{background:var(--head);color:var(--ink);border-bottom:1px solid var(--line)}
 header .in{max-width:1240px;margin:auto;display:flex;gap:20px;align-items:flex-start;justify-content:space-between}
 h1{font:800 clamp(30px,4.4vw,46px)/1.06 "Inter Tight",Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
-header p{margin:0;max-width:34em;color:#b9c6cc}
+header p{margin:0;max-width:34em;color:var(--mute)}
 .steps3{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;font-size:14px}
-.steps3 span{background:#ffffff14;border:1px solid #ffffff22;border-radius:99px;padding:4px 12px}
-.lang{flex:none;font:700 15px Inter,sans-serif;background:transparent;color:#fff;border:1.5px solid #ffffff55;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+.steps3 span{background:#fffaf3;border:1px solid #e3d2bd;color:var(--brass2);font-weight:500;border-radius:99px;padding:4px 12px}
+.lang{flex:none;font:700 15px Inter,sans-serif;background:#fffaf3;color:var(--brass2);border:1.5px solid #e3c6a6;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
 .lang:hover{border-color:var(--brass)}
 main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:28px;padding:28px max(5vw,16px) 60px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
@@ -69,19 +67,19 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,
 .shot small{color:var(--mute);font-size:13px;line-height:1.35}
 .nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
 .btn{font:inherit;font-weight:700;border-radius:10px;padding:11px 20px;min-height:46px;cursor:pointer;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);text-align:center;text-decoration:none;display:block}
-.btn.pri{background:var(--brass);border-color:var(--brass);color:#1d1503}
-.btn.dark{background:var(--steel);border-color:var(--steel);color:#fff}
+.btn.pri{background:var(--brass);border-color:var(--brass);color:#fff}
+.btn.dark{background:#1f7a52;border-color:#1f7a52;color:#fff}
 .btn:disabled,.btn.off{opacity:.45;cursor:not-allowed;pointer-events:none}
 aside{position:sticky;top:16px;align-self:start}
 @media(max-width:900px){aside{position:static}}
-.tk{background:var(--paper);border:1px solid var(--line);border-radius:6px 6px 14px 14px;box-shadow:0 18px 40px -22px #0006;overflow:hidden}
+.tk{background:var(--paper);border:1px solid var(--line);border-radius:6px 6px 14px 14px;box-shadow:0 18px 40px -24px #7a4a2040;overflow:hidden}
 .tk::before{content:"";display:block;height:10px;background:repeating-linear-gradient(90deg,var(--brass) 0 14px,transparent 14px 20px)}
 .tkh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 20px 12px;border-bottom:1.5px dashed var(--line)}
 .tkh b{font:800 20px "Inter Tight",Inter,sans-serif;display:block}.tkh small{color:var(--mute);font-size:13px}
 .hole{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--bg);flex:none}
 .st{display:inline-block;margin:14px 20px 4px;padding:5px 12px;border-radius:99px;font-weight:700;font-size:14px}
-.st.warn{background:light-dark(#fde8e6,#3d1d1b);color:var(--red)}
-.st.ok{background:light-dark(#e3f4ea,#173326);color:var(--green)}
+.st.warn{background:#fde8e6;color:var(--red)}
+.st.ok{background:#e3f4ea;color:var(--green)}
 .st.mid{background:var(--soft);color:var(--brass2)}
 .meter{margin:8px 20px 4px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--brass);transition:width .3s}
