@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key Request Form</title>
+<meta name="claude:search" content="A bilingual English and French self-service intake form for a key-cutting and locksmith shop covering car keys, house keys and garage door remotes. Customers step through key type, details, photos, verification and contact info while a work-order ticket fills in live with a CAD price estimate, missing items and flags, then send it to the shop via Messenger. Similar to an online repair booking or service request form.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a tidy shop counter: calm, precise, trustworthy; short plain words.
+   IDEA: the workshop job ticket clipped to a key blank on the pegboard.
+   PICTURE: the ticket itself, building live as the customer answers, with a brass tag.
+   COLOUR and TYPE: steel blue-black field, white paper, brass #c8962e accent, red only for missing; Inter Tight + Inter.
+   LAYOUT: steel header band; form steps left, sticky ticket right; stacked on phones with progress on top. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0f1,#101619);--paper:light-dark(#fff,#1a2227);--ink:light-dark(#172026,#e7ecee);
+--mute:light-dark(#5d6a72,#93a2aa);--line:light-dark(#d7dde0,#2c383f);--steel:#1d2a31;
+--brass:#c8962e;--brass2:light-dark(#8a6416,#e2b75a);--soft:light-dark(#fbf5e8,#2a2416);
+--red:light-dark(#b3261e,#ff8a80);--green:light-dark(#1d7a46,#6fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+header{background:var(--steel);color:#eef2f3}
+header .in{max-width:1240px;margin:auto;display:flex;gap:20px;align-items:flex-start;justify-content:space-between}
+h1{font:800 clamp(30px,4.4vw,46px)/1.06 "Inter Tight",Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;max-width:34em;color:#b9c6cc}
+.steps3{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;font-size:14px}
+.steps3 span{background:#ffffff14;border:1px solid #ffffff22;border-radius:99px;padding:4px 12px}
+.lang{flex:none;font:700 15px Inter,sans-serif;background:transparent;color:#fff;border:1.5px solid #ffffff55;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+.lang:hover{border-color:var(--brass)}
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:28px;padding:28px max(5vw,16px) 60px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,30px)}
+.prog{display:flex;gap:6px;margin-bottom:22px}
+.prog button{flex:1;border:0;background:none;padding:0;cursor:pointer;color:var(--mute);font:inherit;font-size:13px;text-align:start;min-height:32px}
+.prog button i{display:block;height:5px;border-radius:3px;background:var(--line);margin-bottom:6px}
+.prog button.done i{background:var(--brass)}.prog button.on{color:var(--ink);font-weight:700}.prog button.on i{background:var(--ink)}
+@media(max-width:560px){.prog button span{display:none}}
+h2{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+.hint{color:var(--mute);margin:0 0 20px;font-size:15px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.opt{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:14px;text-align:start;cursor:pointer;font:inherit;min-height:44px}
+.opt:hover{border-color:var(--brass)}
+.opt[aria-pressed=true]{border-color:var(--brass);background:var(--soft);box-shadow:0 0 0 2px var(--brass) inset}
+.opt svg{width:84px;height:50px;display:block;margin-bottom:10px;color:var(--brass2)}
+.opt b{display:block;font-size:16px}.opt small{color:var(--mute);font-size:13px;line-height:1.4;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{padding:10px 14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #0003}
+.f{margin-bottom:20px}
+.f>label,.f>.lb{display:block;font-weight:700;margin-bottom:8px}
+.f em{color:var(--red);font-style:normal}
+.f .sub{display:block;font-weight:400;color:var(--mute);font-size:14px}
+input[type=text],input[type=tel],input[type=number],input[type=datetime-local],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:46px}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,.shot:focus-within{outline:3px solid var(--brass);outline-offset:2px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+.tip{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:15px;margin-bottom:18px}
+.tip b{color:var(--brass2)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--brass)}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.shot{border:1.5px dashed var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer;position:relative;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.shot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.shot img{width:100%;height:90px;object-fit:cover;border-radius:8px}
+.shot.has{border-style:solid;border-color:var(--green)}
+.shot small{color:var(--mute);font-size:13px;line-height:1.35}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border-radius:10px;padding:11px 20px;min-height:46px;cursor:pointer;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);text-align:center;text-decoration:none;display:block}
+.btn.pri{background:var(--brass);border-color:var(--brass);color:#1d1503}
+.btn.dark{background:var(--steel);border-color:var(--steel);color:#fff}
+.btn:disabled,.btn.off{opacity:.45;cursor:not-allowed;pointer-events:none}
+aside{position:sticky;top:16px;align-self:start}
+@media(max-width:900px){aside{position:static}}
+.tk{background:var(--paper);border:1px solid var(--line);border-radius:6px 6px 14px 14px;box-shadow:0 18px 40px -22px #0006;overflow:hidden}
+.tk::before{content:"";display:block;height:10px;background:repeating-linear-gradient(90deg,var(--brass) 0 14px,transparent 14px 20px)}
+.tkh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 20px 12px;border-bottom:1.5px dashed var(--line)}
+.tkh b{font:800 20px "Inter Tight",Inter,sans-serif;display:block}.tkh small{color:var(--mute);font-size:13px}
+.hole{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--bg);flex:none}
+.st{display:inline-block;margin:14px 20px 4px;padding:5px 12px;border-radius:99px;font-weight:700;font-size:14px}
+.st.warn{background:light-dark(#fde8e6,#3d1d1b);color:var(--red)}
+.st.ok{background:light-dark(#e3f4ea,#173326);color:var(--green)}
+.st.mid{background:var(--soft);color:var(--brass2)}
+.meter{margin:8px 20px 4px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--brass);transition:width .3s}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+dl{margin:10px 20px;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 12px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.price{margin:6px 20px 0;padding:14px 0;border-top:1.5px dashed var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price b{font:800 clamp(26px,3vw,32px) "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.price small{color:var(--mute);font-size:13px}
+.lst{margin:0 20px 12px;padding:0;list-style:none;font-size:14px}
+.lst li{padding:6px 0 6px 22px;position:relative;border-top:1px solid var(--line)}
+.lst li::before{content:"";position:absolute;left:4px;top:13px;width:8px;height:8px;border-radius:50%;background:currentColor}
+.lst.miss li{color:var(--red)}.lst.flag li{color:var(--brass2)}
+.sec{margin:12px 20px 4px;font-size:13px;font-weight:700;color:var(--mute)}
+.acts{display:grid;gap:10px;padding:14px 20px 20px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--steel);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+ <div>
+  <h1 id="h1">Get a key made, the easy way</h1>
+  <p id="lead"></p>
+  <div class="steps3" id="pills"></div>
+ </div>
+ <button class="lang" id="lang" type="button" aria-label="Changer de langue">Français</button>
+</div></header>
+
+<main>
+ <section class="card">
+  <div class="prog" id="prog"></div>
+  <div id="step"></div>
+  <div class="nav"><button class="btn" id="back" type="button"></button><button class="btn pri" id="next" type="button"></button></div>
+ </section>
+ <aside>
+  <div class="tk" id="ticket"></div>
+  <p class="note" id="foot"></p>
+ </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const FB_ID='61596919412384';   // Messenger recipient (profile id or Page username)
+const fmt=n=>'$'+Math.round(n);
+const I={
+en:{h1:'Get a key made, the easy way',lead:'Mobile car key service in Saskatoon and area. Answer a few questions and we put together a complete work order, then we contact you to confirm. No back-and-forth.',
+pills:['About 2 minutes','Free mobile service in Saskatoon','Cash or e-Transfer'],steps:['Key type','Details','Photos','Verification','Contact','Review'],
+back:'Back',next:'Next',restart:'Start over',
+q1:'What do you need?',h1t:'Pick the closest match. Not sure? Your photos will help us confirm.',
+detail:'Details',dhint:'This tells us whether we can do it, how, and what it costs.',
+have:'What do you have right now?',qty:'How many?',
+make:'Make',model:'Model',year:'Year',vin:'VIN',vinSub:'Optional. On the driver-side dashboard or door jamb.',kstyle:'What should the key do?',blank:'Original or universal key?',blankTip:'<b>Original (OEM)</b> keys match your car exactly; we check our stock, and some must be ordered. <b>Universal</b> keys are generic blanks: they may look different and do not fit every model.',spare:'Do you still have a working key?',yes:'Yes',no:'No',
+brand:'Brand stamped on the key',dnd:'Is "Do Not Duplicate" stamped on it?',
+need:'What do you need?',opener:'Opener brand',learn:'Colour of the "Learn" button on the opener',learnSub:'Usually under the light cover on the motor unit.',age:'Approximate age of the opener',
+photos:'Add a few photos',phint:n=>`Photos stay on your device until you send them. ${n}`,ptip:'<b>Tip:</b> lay the key flat on white paper, shoot straight down in good light, and make sure the cuts are sharp.',retake:'Tap to retake',
+ver:'Verification',vhint:'For security, some keys need proof that you are the owner or authorized user.',
+proofCar:'<b>Car keys:</b> have your vehicle registration and a photo ID with the same name ready. The vehicle must be at the service address to program a key.',
+proofHouse:'<b>Restricted keys:</b> bring photo ID and the key authorization card, or a letter from your property manager.',
+proofNone:'No extra documents needed. Just have your original key ready, if you have one.',
+proofChk:'I will have the documents listed above ready',agree:'I confirm I am the owner or authorized user of this lock or vehicle, and the information is accurate.',
+contact:'How do we reach you, and when?',chint:'We will contact you using the details below.',service:'Service area',name:'Name',phone:'Phone',fb:'Facebook name',when:'Preferred time',addr:'Service address',notes:'Anything else?',
+done:'Your work order is ready',almost:'Almost there',doneH:'Tap “Send on Messenger”. Your order is filled in for you (and copied, in case it is not, so you can paste it). Attach your photos and send. We will contact you to confirm.',almostH:'Fill in the items in red on the ticket, then you can send it.',
+order:'Work order',stMiss:n=>`${n} item${n>1?'s':''} missing`,stFlag:n=>`Complete · ${n} to confirm`,stOk:'Complete · ready to make',
+tKey:'Key',tQty:'Qty',tHave:'Have',tPh:'Photos',tSvc:'Service',tWhen:'Time',tWho:'Contact',tDur:'Time to make',tPay:'Payment',payV:'Cash preferred · e-Transfer accepted',est:'Estimate',tax:'Tax included',quote:'Quote after photos',
+miss:'Still needed',flag:'Locksmith will confirm',bring:'Please have ready',send:'Send on Messenger',copy:'Copy order text',copied:'Copied. Paste it into the chat.',copyFail:'Copy failed. Select the text manually.',
+foot:'Car key prices are per key, tax included. House and garage keys are quoted after we see your photos and requirements.',
+m:{type:'Key type',blank:'Original or universal',qty:'Quantity',make:'Make',model:'Model',year:'Year',style:'Key style',hbrand:'Key brand',need:'What you need',opener:'Opener brand',photo:'At least 1 photo',proof:'Confirm documents',agree:'Owner declaration',name:'Name',phone:'Phone',when:'Preferred time',addr:'Service address'}},
+fr:{h1:'Faire faire une clé, simplement',lead:'Service mobile de clés d’auto à Saskatoon et environs. Répondez à quelques questions et nous préparons un bon de travail complet, puis nous vous contactons pour confirmer. Fini les allers-retours.',
+pills:['Environ 2 minutes','Service mobile gratuit à Saskatoon','Comptant ou virement Interac'],steps:['Type de clé','Détails','Photos','Vérification','Coordonnées','Résumé'],
+back:'Retour',next:'Suivant',restart:'Recommencer',
+q1:'De quoi avez-vous besoin?',h1t:'Choisissez l’option la plus proche. Pas certain? Vos photos nous aideront à confirmer.',
+detail:'Détails',dhint:'Ces informations nous disent si c’est possible, comment, et à quel prix.',
+have:'Qu’avez-vous en main?',qty:'Combien?',
+make:'Marque',model:'Modèle',year:'Année',vin:'NIV',vinSub:'Facultatif. Sur le tableau de bord côté conducteur ou le cadre de porte.',kstyle:'Que doit faire la clé?',blank:'Clé d’origine ou universelle?',blankTip:'Les clés <b>d’origine (OEM)</b> correspondent exactement à votre auto; nous vérifions notre stock, certaines doivent être commandées. Les clés <b>universelles</b> sont génériques : leur apparence peut différer et elles ne conviennent pas à tous les modèles.',spare:'Avez-vous encore une clé qui fonctionne?',yes:'Oui',no:'Non',
+brand:'Marque gravée sur la clé',dnd:'La mention « Do Not Duplicate » est-elle gravée?',
+need:'De quoi avez-vous besoin?',opener:'Marque de l’ouvre-porte',learn:'Couleur du bouton « Learn » sur l’ouvre-porte',learnSub:'Habituellement sous le couvercle de la lumière du moteur.',age:'Âge approximatif de l’ouvre-porte',
+photos:'Ajoutez quelques photos',phint:n=>`Les photos restent sur votre appareil jusqu’à l’envoi. ${n}`,ptip:'<b>Astuce :</b> posez la clé à plat sur une feuille blanche, photographiez de haut avec un bon éclairage; les coupes doivent être nettes.',retake:'Toucher pour reprendre',
+ver:'Vérification',vhint:'Par sécurité, certaines clés exigent une preuve que vous êtes propriétaire ou utilisateur autorisé.',
+proofCar:'<b>Clés d’auto :</b> ayez sous la main le certificat d’immatriculation et une pièce d’identité avec photo au même nom. Le véhicule doit être à l’adresse du service pour programmer la clé.',
+proofHouse:'<b>Clés restreintes :</b> apportez une pièce d’identité avec photo et la carte d’autorisation, ou une lettre du gestionnaire de l’immeuble.',
+proofNone:'Aucun document supplémentaire. Ayez simplement votre clé d’origine sous la main, si vous l’avez.',
+proofChk:'J’aurai les documents indiqués ci-dessus sous la main',agree:'Je confirme être propriétaire ou utilisateur autorisé de cette serrure ou de ce véhicule, et que les informations sont exactes.',
+contact:'Comment vous joindre, et quand?',chint:'Nous vous contacterons avec les coordonnées ci-dessous.',service:'Zone de service',name:'Nom',phone:'Téléphone',fb:'Nom Facebook',when:'Moment souhaité',addr:'Adresse du service',notes:'Autre chose?',
+done:'Votre bon de travail est prêt',almost:'Presque terminé',doneH:'Touchez « Envoyer sur Messenger ». Votre bon est déjà rempli (et copié, au cas où, pour le coller). Joignez vos photos et envoyez. Nous vous contacterons pour confirmer.',almostH:'Remplissez les éléments en rouge sur le bon, puis vous pourrez l’envoyer.',
+order:'Bon de travail',stMiss:n=>`${n} élément${n>1?'s':''} manquant${n>1?'s':''}`,stFlag:n=>`Complet · ${n} à confirmer`,stOk:'Complet · prêt à fabriquer',
+tKey:'Clé',tQty:'Qté',tHave:'En main',tPh:'Photos',tSvc:'Service',tWhen:'Moment',tWho:'Contact',tDur:'Délai',tPay:'Paiement',payV:'Comptant de préférence · virement Interac accepté',est:'Estimation',tax:'Taxes incluses',quote:'Soumission après photos',
+miss:'À compléter',flag:'Le serrurier confirmera',bring:'À préparer',send:'Envoyer sur Messenger',copy:'Copier le texte du bon',copied:'Copié. Collez-le dans la conversation.',copyFail:'Échec de la copie. Sélectionnez le texte manuellement.',
+foot:'Les prix des clés d’auto sont par clé, taxes incluses. Les clés de maison et de garage sont estimées après réception des photos et de vos besoins.',
+m:{type:'Type de clé',blank:'Origine ou universelle',qty:'Quantité',make:'Marque',model:'Modèle',year:'Année',style:'Type de clé',hbrand:'Marque de la clé',need:'Besoin',opener:'Marque de l’ouvre-porte',photo:'Au moins 1 photo',proof:'Confirmer les documents',agree:'Déclaration du propriétaire',name:'Nom',phone:'Téléphone',when:'Moment souhaité',addr:'Adresse du service'}}};
+// Each label: [English, French]
+const icon={
+car:'<svg viewBox="0 0 84 50"><rect x="4" y="7" width="34" height="36" rx="10" fill="currentColor"/><g fill="var(--paper)"><circle cx="21" cy="18" r="4"/><circle cx="21" cy="32" r="4"/></g><path d="M38 21h42v8l-5 3-5-3-5 3-5-3-5 3-5-3H38z" fill="currentColor"/></svg>',
+house:'<svg viewBox="0 0 84 50"><circle cx="17" cy="25" r="12" fill="none" stroke="currentColor" stroke-width="5"/><path d="M29 20h51v9h-5l-3 6-4-6-3 6-4-6-3 6-4-6-3 6-4-6H29z" fill="currentColor"/></svg>',
+garage:'<svg viewBox="0 0 84 50"><path d="M6 20 42 4l36 16v26H6z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><g fill="currentColor"><rect x="16" y="24" width="52" height="5" rx="1"/><rect x="16" y="31" width="52" height="5" rx="1"/><rect x="16" y="38" width="52" height="5" rx="1"/></g></svg>'};
+const TYPES={
+car:{n:['Car key / fob','Clé d’auto / télécommande'],d:['Door key, chip key or full remote key','Clé de porte, clé à puce ou clé avec télécommande']},
+house:{n:['House key','Clé de maison'],d:['Front door, back door, deadbolt','Porte d’entrée, porte arrière, pêne dormant']},
+garage:{n:['Garage door','Porte de garage'],d:['Remote, keypad, car button or lock key','Télécommande, clavier, bouton d’auto ou clé']}};
+const CARSTYLE={cut:[['Door key only (cut, will not start the car)','Clé de porte seulement (taillée, ne démarre pas l’auto)'],50,50,'15–30 min'],chip:[['Key with ignition chip (starts the car)','Clé avec puce (démarre l’auto)'],100,100,'30–60 min'],remote:[['Complete remote key (chip + lock/unlock buttons)','Clé complète avec télécommande (puce + boutons)'],150,150,'45–90 min'],ns:[['Push-to-start / not sure','Démarrage sans clé / incertain'],null,null,'—']};
+const BLANK={oem:[['Original (OEM), check your stock','D’origine (OEM), vérifiez votre stock']],uni:[['Universal key is fine','Une clé universelle me convient']],any:[['Either, whichever is faster','Peu importe, le plus rapide']]};
+const HBRAND={kw:[['Kwikset'],null,null,'5 min'],sc:[['Schlage'],null,null,'5 min'],we:[['Weiser'],null,null,'5 min'],hs:[['High-security (Medeco, Abloy, Mul-T-Lock)','Haute sécurité (Medeco, Abloy, Mul-T-Lock)'],null,null,['1–3 days','1 à 3 jours']],ns:[['Other / not sure','Autre / incertain'],null,null,'5–10 min']};
+const GNEED={remote:[['Extra remote','Télécommande supplémentaire'],null,null,'15–30 min'],keypad:[['Wireless keypad','Clavier sans fil'],null,null,'20–30 min'],car:[['Program my car’s built-in button','Programmer le bouton intégré de l’auto'],null,null,'15–30 min'],lock:[['Key for the garage door lock','Clé pour la serrure de la porte'],null,null,'5 min']};
+const GBRAND={lm:[['LiftMaster / Chamberlain / Craftsman']],ge:[['Genie']],li:[['Linear / Multi-Code']],ns:[['Other / not sure','Autre / incertain']]};
+const LEARN={yel:[['Yellow','Jaune'],'#f2c230'],pur:[['Purple','Violet'],'#7a3fb0'],red:[['Red / orange','Rouge / orange'],'#e0532a'],grn:[['Green','Vert'],'#2d8a3e'],ns:[['Not sure','Incertain'],'']};
+const ORIG={have:['I have a working one','J’en ai un qui fonctionne'],photo:['Only a photo','Seulement une photo'],lost:['None / all lost','Aucun / tous perdus']};
+const MODE={sk:['Saskatoon: free mobile service','Saskatoon : service mobile gratuit'],out:['Outside Saskatoon (nearby towns): $20 travel fee','Hors de Saskatoon (villes voisines) : 20 $ de déplacement']};
+const STEPN=6;
+let lang='en';try{lang=localStorage.getItem('keylang')||(navigator.language||'').slice(0,2)}catch(e){}if(lang!=='fr')lang='en';
+const t=k=>I[lang][k]??I.en[k];const L=a=>a[lang==='fr'&&a[1]?1:0];const E=a=>a[0];
+const d=new Date();
+const id='K'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+(Math.floor(Math.random()*900)+100);
+const S={type:null,orig:'have',qty:1,car:{make:'',model:'',year:'',vin:'',style:'',blank:'',spare:''},house:{brand:'',dnd:''},garage:{need:'',brand:'',learn:'',age:''},shots:{},proof:false,agree:false,mode:'sk',when:'',name:'',phone:'',fb:'',addr:'',note:''};
+let step=0;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>k.split('.').reduce((o,p)=>o?.[p],S);
+function put(k,v){const ps=k.split('.');let o=S;while(ps.length>1)o=o[ps.shift()];o[ps[0]]=v}
+const opt=(k,v,label,sub,dot)=>`<button type="button" class="opt" data-set="${k}" data-v="${v}" aria-pressed="${get(k)===v}"><b>${dot?`<i class="dot" style="background:${dot}"></i>`:''}${label}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+const chips=(k,obj)=>`<div class="chips">${Object.entries(obj).map(([v,a])=>opt(k,v,L(Array.isArray(a[0])?a[0]:a),'',a[1]&&typeof a[1]==='string'?a[1]:'')).join('')}</div>`;
+const fld=(k,lab,req,ph,type='text',sub='')=>`<div class="f"><label for="f-${k}">${lab}${req?'<em>*</em>':''}${sub?`<span class="sub">${sub}</span>`:''}</label><input id="f-${k}" type="${type}" data-k="${k}" value="${esc(get(k))}" placeholder="${ph||''}"></div>`;
+const needProof=()=>S.type==='car'||(S.type==='house'&&(S.house.brand==='hs'||S.house.dnd==='yes'));
+
+function shotList(){
+ if(S.type==='car')return S.orig==='have'?[['key',['Your key, both sides','Votre clé, des deux côtés'],['Flat on white paper','À plat sur papier blanc']],['vin',['VIN sticker','Étiquette du NIV'],['Door jamb or windshield','Cadre de porte ou pare-brise']]]
+  :[['vin',['VIN sticker','Étiquette du NIV'],['Door jamb or windshield','Cadre de porte ou pare-brise']],['lock',['Ignition or door lock','Contact ou serrure de porte'],['Close-up, in focus','En gros plan, net']]];
+ if(S.type==='garage')return[['label',['Opener model label','Étiquette du modèle'],['Sticker on the motor unit','Autocollant sur le moteur']],['learn',['Learn button','Bouton « Learn »'],['Shows its colour','Pour voir sa couleur']],['remote',['Current remote','Télécommande actuelle'],['Front and back, if you have one','Devant et dos, si vous en avez une']]];
+ return S.orig==='lost'?[['lock',['Lock face','Face de la serrure'],['Brand logo visible','Logo de la marque visible']],['door',['Whole door','Porte entière'],['Shows the hardware','Montre la quincaillerie']]]
+  :[['front',['Key, front','Clé, recto'],['Flat on white paper','À plat sur papier blanc']],['back',['Key, back','Clé, verso'],['Same way','De la même façon']],['cuts',['Cuts up close','Coupes en gros plan'],['Teeth must be sharp','Les dents doivent être nettes']]]}
+
+const views=[
+()=>`<h2>${t('q1')}</h2><p class="hint">${t('h1t')}</p>
+<div class="types">${Object.entries(TYPES).map(([k,v])=>`<button type="button" class="opt" data-set="type" data-v="${k}" aria-pressed="${S.type===k}">${icon[k]}<b>${L(v.n)}</b><small>${L(v.d)}</small></button>`).join('')}</div>`,
+()=>{if(!S.type)return`<h2>${t('q1')}</h2>`;
+ const origs=S.type==='garage'?{have:ORIG.have,lost:ORIG.lost}:ORIG;
+ let h=`<h2>${L(TYPES[S.type].n)} · ${t('detail')}</h2><p class="hint">${t('dhint')}</p>
+ <div class="f"><div class="lb">${t('have')}<em>*</em></div>${chips('orig',Object.fromEntries(Object.entries(origs).map(([k,a])=>[k,[a]])))}</div>`;
+ if(S.type==='car')h+=`<div class="row2">${fld('car.make',t('make'),1,'Toyota')}${fld('car.model',t('model'),1,'Corolla')}${fld('car.year',t('year'),1,'2019','number')}</div>
+ <div class="f"><div class="lb">${t('kstyle')}<em>*</em></div>${chips('car.style',CARSTYLE)}</div>
+ <div class="f"><div class="lb">${t('blank')}<em>*</em></div><div class="tip">${t('blankTip')}</div>${chips('car.blank',BLANK)}</div>
+ ${S.orig!=='lost'?`<div class="f"><div class="lb">${t('spare')}</div><div class="chips">${opt('car.spare','yes',t('yes'))}${opt('car.spare','no',t('no'))}</div></div>`:''}
+ ${fld('car.vin',t('vin'),0,'',  'text',t('vinSub'))}`;
+ if(S.type==='house')h+=`<div class="f"><div class="lb">${t('brand')}</div>${chips('house.brand',HBRAND)}</div>
+ <div class="f"><div class="lb">${t('dnd')}</div><div class="chips">${opt('house.dnd','yes',t('yes'))}${opt('house.dnd','no',t('no'))}</div></div>`;
+ if(S.type==='garage'){h+=`<div class="f"><div class="lb">${t('need')}<em>*</em></div>${chips('garage.need',GNEED)}</div>`;
+  if(S.garage.need&&S.garage.need!=='lock')h+=`<div class="f"><div class="lb">${t('opener')}<em>*</em></div>${chips('garage.brand',GBRAND)}</div>
+  <div class="f"><div class="lb">${t('learn')}<span class="sub">${t('learnSub')}</span></div>${chips('garage.learn',LEARN)}</div>
+  ${fld('garage.age',t('age'),0,lang==='fr'?'ex. 10 ans':'e.g. 10 years')}`}
+ h+=fld('qty',t('qty'),1,'','number');
+ return h},
+()=>{const list=shotList(),n=list.filter(([k])=>S.shots[k]).length;
+ return`<h2>${t('photos')}</h2><p class="hint">${t('phint')(`${n} / ${list.length}`)}</p><div class="tip">${t('ptip')}</div>
+ <div class="shots">${list.map(([k,a,b])=>`<label class="shot ${S.shots[k]?'has':''}">${S.shots[k]?`<img src="${S.shots[k]}" alt="">`:''}<b>${L(a)}</b><small>${S.shots[k]?t('retake'):L(b)}</small><input type="file" accept="image/*" data-shot="${k}" aria-label="${L(a)}"></label>`).join('')}</div>`},
+()=>`<h2>${t('ver')}</h2><p class="hint">${t('vhint')}</p>
+ ${needProof()?`<div class="tip">${S.type==='car'?t('proofCar'):t('proofHouse')}</div><label class="chk"><input type="checkbox" data-c="proof" ${S.proof?'checked':''}><span>${t('proofChk')}</span></label>`:`<div class="tip">${t('proofNone')}</div>`}
+ <label class="chk"><input type="checkbox" data-c="agree" ${S.agree?'checked':''}><span>${t('agree')}</span></label>`,
+()=>`<h2>${t('contact')}</h2><p class="hint">${t('chint')}</p>
+ <div class="f"><div class="lb">${t('service')}<em>*</em></div>${chips('mode',Object.fromEntries(Object.entries(MODE).map(([k,a])=>[k,[a]])))}</div>
+ ${fld('addr',t('addr'),1,'')}
+ <div class="row2">${fld('name',t('name'),1,'')}${fld('phone',t('phone'),1,'(416) 555-0123','tel')}</div>
+ <div class="row2">${fld('fb',t('fb'),0,'')}${fld('when',t('when'),1,'','datetime-local')}</div>
+ <div class="f"><label for="f-note">${t('notes')}</label><textarea id="f-note" data-k="note">${esc(S.note)}</textarea></div>`,
+()=>{const r=check();return`<h2>${r.miss.length?t('almost'):t('done')}</h2><p class="hint">${r.miss.length?t('almostH'):t('doneH')}</p>`}];
+
+function item(){
+ if(S.type==='car')return CARSTYLE[S.car.style];
+ if(S.type==='house')return HBRAND[S.house.brand]||HBRAND.ns;
+ if(S.type==='garage')return GNEED[S.garage.need]}
+function est(){const it=item();if(!it)return null;if(it[1]==null)return'q';const q=Math.max(1,+S.qty||1),fee=S.mode==='out'?20:0;
+ return[it[1]*q+fee,it[2]*q+fee]}
+const price=(e,en)=>e==null?'—':e==='q'?(en?I.en.quote:t('quote')):(!en&&lang==='fr')?(e[0]===e[1]?`${e[0]} $`:`${e[0]}–${e[1]} $`):(e[0]===e[1]?fmt(e[0]):`${fmt(e[0])}–${fmt(e[1])}`);
+const dur=()=>{const it=item();return it?(Array.isArray(it[3])?L(it[3]):it[3]):'—'};
+function check(en){const tt=en?I.en:I[lang],M=tt.m,LL=en?E:L,miss=[],flag=[],bring=[],list=shotList();
+ if(!S.type)miss.push(M.type);
+ if(!(+S.qty>=1))miss.push(M.qty);
+ if(S.type==='car'){if(!S.car.make)miss.push(M.make);if(!S.car.model)miss.push(M.model);if(!S.car.year)miss.push(M.year);if(!S.car.style)miss.push(M.style);if(!S.car.blank)miss.push(M.blank)}
+ if(S.type==='garage'){if(!S.garage.need)miss.push(M.need);else if(S.garage.need!=='lock'&&!S.garage.brand)miss.push(M.opener)}
+ if(!list.some(([k])=>S.shots[k]))miss.push(M.photo);
+ if(needProof()&&!S.proof)miss.push(M.proof);
+ if(!S.agree)miss.push(M.agree);
+ if(!S.name)miss.push(M.name);if(!S.phone)miss.push(M.phone);if(!S.when)miss.push(M.when);
+ if(!S.addr)miss.push(M.addr);
+ const F=(a,b)=>flag.push(en||lang!=='fr'?a:b);
+ if(S.type==='car'&&S.orig==='lost')F('All keys lost: cut by VIN; ownership proof required','Toutes les clés perdues : taille par NIV; preuve de propriété requise');
+ if(S.type==='car'&&S.car.blank==='oem')F('OEM key requested: check stock / order time and quote','Clé d’origine demandée : vérifier le stock / délai et le prix');
+ if(S.type==='car'&&S.car.blank==='uni')F('Universal key OK: confirm a blank fits this model','Clé universelle acceptée : confirmer qu’une ébauche convient');
+ if(S.type==='car'&&S.car.blank==='any')F('Either is fine: check OEM stock first, else universal','Peu importe : vérifier le stock d’origine, sinon universelle');
+ if(S.type==='car'&&S.car.style==='ns')F('Key type unclear: identify from photos and quote','Type de clé incertain : identifier sur les photos et estimer');
+ if(false)F('Smart key: confirm FCC ID / part number and stock','Clé intelligente : confirmer l’ID FCC / numéro de pièce et le stock');
+ if(S.type==='car'&&S.car.spare==='no'&&S.orig!=='lost')F('No working spare: programming may take longer','Aucune clé de rechange : la programmation peut être plus longue');
+ if(S.type==='car'&&!S.car.vin)F('VIN not provided: get it before cutting','NIV non fourni : l’obtenir avant la taille');
+ if(S.type==='house'&&(S.house.brand==='hs'||S.house.dnd==='yes'))F('Restricted / high-security key: check authorization; blank may need ordering','Clé restreinte / haute sécurité : vérifier l’autorisation; ébauche possiblement à commander');
+ if(S.type==='house'&&S.orig==='photo')F('Photo only: check cuts are readable before cutting','Photo seulement : vérifier que les coupes sont lisibles');
+ if(S.type==='house'&&S.orig==='lost')F('No key: rekey or impression needed, not a copy','Aucune clé : remise à clé ou empreinte nécessaire');
+ if(S.type==='garage'&&S.garage.need&&S.garage.need!=='lock'&&(!S.garage.learn||S.garage.learn==='ns'))F('Learn button colour unknown: identify from photo','Couleur du bouton Learn inconnue : identifier sur la photo');
+ if(S.type==='garage'&&S.garage.need==='car')F('Customer’s car must be at the garage to program','L’auto du client doit être au garage pour la programmation');
+ const B=(a,b)=>bring.push(en||lang!=='fr'?a:b);
+ if(S.orig==='have'&&S.type!=='garage')B('Original key','Clé d’origine');
+ if(S.type==='garage'&&S.orig==='have')B('Your working remote','Votre télécommande actuelle');
+ if(S.type==='car')B('Vehicle registration + photo ID','Certificat d’immatriculation + pièce d’identité'),B('Vehicle at the service address','Véhicule à l’adresse du service');
+ if(needProof()&&S.type==='house')B('Photo ID + key authorization card','Pièce d’identité + carte d’autorisation');
+ B('Cash (preferred) or Interac e-Transfer','Comptant (de préférence) ou virement Interac');
+ return{miss,flag,bring,pct:Math.round(100*Math.max(0,12-miss.length)/12)}}
+
+function summary(){const r=check(true),e=est(),it=item();
+ const sub=S.type==='car'?` (${S.car.make} ${S.car.model} ${S.car.year}${it?', '+E(it[0]):''}${S.car.blank?', '+E(BLANK[S.car.blank][0]):''}${S.car.vin?', VIN '+S.car.vin:''})`:S.type==='house'&&S.house.brand?` (${E(HBRAND[S.house.brand][0])})`:S.type==='garage'&&it?` (${E(it[0])}${S.garage.brand?', '+E(GBRAND[S.garage.brand][0]):''}${S.garage.learn&&S.garage.learn!=='ns'?', learn button '+E(LEARN[S.garage.learn][0]):''}${S.garage.age?', ~'+S.garage.age:''})`:'';
+ const L1=[`WORK ORDER ${id}`,`Key: ${S.type?E(TYPES[S.type].n):'-'}${sub}`,`Qty: ${S.qty}`,`Has: ${E(ORIG[S.orig])}`,`Service: ${E(MODE[S.mode])}${S.addr?' - '+S.addr:''}`,`Time: ${S.when.replace('T',' ')||'-'}`,
+ `Contact: ${S.name} ${S.phone}${S.fb?' / FB '+S.fb:''}`,`Estimate: ${price(e,1)}${Array.isArray(e)?' CAD, tax included':''}`,`Payment: cash preferred, e-Transfer OK`,`Photos: ${Object.keys(S.shots).length} (sending next)`,`Language: ${lang==='fr'?'French':'English'}`];
+ if(r.flag.length)L1.push('To confirm: '+r.flag.join('; '));
+ if(S.note)L1.push('Notes: '+S.note);
+ return L1.join('\n')}
+
+function ticket(){const r=check(),e=est(),it=item(),n=Object.keys(S.shots).length;
+ const st=r.miss.length?['warn',t('stMiss')(r.miss.length)]:r.flag.length?['mid',t('stFlag')(r.flag.length)]:['ok',t('stOk')];
+ const sub=S.type==='car'&&S.car.make?`<br>${esc(S.car.make)} ${esc(S.car.model)} ${esc(S.car.year)}`:'';
+ const off=r.miss.length?' off':'';
+ $('#ticket').innerHTML=`<div class="tkh"><div><small>${t('order')}</small><b>${id}</b></div><div class="hole" aria-hidden="true"></div></div>
+ <span class="st ${st[0]}">${st[1]}</span><div class="meter" role="img" aria-label="${r.pct}%"><i style="width:${r.pct}%"></i></div>
+ <dl><dt>${t('tKey')}</dt><dd>${S.type?L(TYPES[S.type].n):'—'}${it?' · '+L(it[0]):''}${sub}</dd>
+ <dt>${t('tQty')}</dt><dd>${esc(S.qty)}</dd><dt>${t('tHave')}</dt><dd>${L(ORIG[S.orig])}</dd><dt>${t('tPh')}</dt><dd>${n}</dd>
+ <dt>${t('tSvc')}</dt><dd>${L(MODE[S.mode])}</dd><dt>${t('tWhen')}</dt><dd>${esc(S.when.replace('T',' '))||'—'}</dd>
+ <dt>${t('tWho')}</dt><dd>${esc(S.name)||'—'} ${esc(S.phone)}</dd><dt>${t('tDur')}</dt><dd>${dur()}</dd><dt>${t('tPay')}</dt><dd>${t('payV')}</dd></dl>
+ <div class="price"><small>${t('est')} (CAD)</small><b>${price(e)}</b><small>${t('tax')}</small></div>
+ ${r.miss.length?`<div class="sec">${t('miss')}</div><ul class="lst miss">${r.miss.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+ ${r.flag.length?`<div class="sec">${t('flag')}</div><ul class="lst flag">${r.flag.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+ ${r.bring.length?`<div class="sec">${t('bring')}</div><ul class="lst">${r.bring.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+ <div class="acts"><a class="btn dark${off}" href="https://m.me/${FB_ID}?text=${encodeURIComponent(summary())}" target="_blank" rel="noopener" id="send" aria-disabled="${!!r.miss.length}" ${r.miss.length?'tabindex="-1"':''}>${t('send')}</a>
+ <button class="btn" id="copy" type="button">${t('copy')}</button></div>`}
+
+function render(){
+ document.documentElement.lang=lang==='fr'?'fr-CA':'en-CA';
+ $('#h1').textContent=t('h1');$('#lead').textContent=t('lead');$('#foot').textContent=t('foot');
+ $('#pills').innerHTML=t('pills').map(p=>`<span>${p}</span>`).join('');
+ $('#lang').textContent=lang==='fr'?'English':'Français';$('#lang').setAttribute('aria-label',lang==='fr'?'Switch to English':'Passer au français');
+ $('#prog').innerHTML=t('steps').map((s,i)=>`<button type="button" data-go="${i}" class="${i===step?'on':i<step?'done':''}" aria-current="${i===step?'step':'false'}"><i></i><span>${s}</span></button>`).join('');
+ $('#step').innerHTML=views[step]();
+ $('#back').textContent=t('back');$('#back').disabled=step===0;
+ $('#next').textContent=step===STEPN-1?t('restart'):t('next');$('#next').disabled=step===0&&!S.type;
+ ticket()}
+function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1800)}
+const go=i=>{step=i;render();$('.card').scrollIntoView({block:'start'})};
+
+document.addEventListener('click',async ev=>{
+ const o=ev.target.closest('[data-set]');
+ if(o){const k=o.dataset.set;put(k,o.dataset.v);
+  if(k==='type'||k==='orig'||k==='garage.need')S.shots={};
+  if(k==='type'&&S.type==='garage'&&S.orig==='photo')S.orig='have';
+  render();if(k==='type')setTimeout(()=>go(1),180);return}
+ const g=ev.target.closest('[data-go]');if(g){go(+g.dataset.go);return}
+ if(ev.target.closest('#send')){try{await navigator.clipboard.writeText(summary());toast(t('copied'))}catch(e){}return}
+ if(ev.target.id==='copy'){try{await navigator.clipboard.writeText(summary());toast(t('copied'))}catch(e){toast(t('copyFail'))}}
+});
+$('#lang').onclick=()=>{lang=lang==='fr'?'en':'fr';try{localStorage.setItem('keylang',lang)}catch(e){}render()};
+$('#back').onclick=()=>{if(step>0)go(step-1)};
+$('#next').onclick=()=>go(step===STEPN-1?0:step+1);
+document.addEventListener('input',ev=>{const k=ev.target.dataset.k;if(k){put(k,ev.target.value);ticket()}});
+document.addEventListener('change',ev=>{const el=ev.target;
+ if(el.dataset.c){S[el.dataset.c]=el.checked;ticket()}
+ if(el.dataset.shot&&el.files[0]){if(S.shots[el.dataset.shot])URL.revokeObjectURL(S.shots[el.dataset.shot]);S.shots[el.dataset.shot]=URL.createObjectURL(el.files[0]);render()}});
+render();
+}
+</script>
+</body>
+</html>
