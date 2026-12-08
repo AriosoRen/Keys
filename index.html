@@ -150,13 +150,13 @@ proofCar:'<b>Car keys:</b> have your vehicle registration and a photo ID with th
 proofHouse:'<b>Restricted keys:</b> bring photo ID and the key authorization card, or a letter from your property manager.',
 proofNone:'No extra documents needed. Just have your original key ready, if you have one.',
 proofChk:'I will have the documents listed above ready',agree:'I confirm I am the owner or authorized user of this lock or vehicle, and the information is accurate.',
-contact:'How do we reach you, and when?',chint:'We will contact you using the details below.',service:'Service area',name:'Name',phone:'Phone',fb:'Facebook name',when:'Preferred time',addr:'Service address',notes:'Anything else?',
+contact:'Where and when?',chint:'We reply on Messenger. Your exact address and phone number are only needed when we confirm the booking, so you can leave them blank for now.',service:'Service area',name:'First name',phone:'Phone (optional)',fb:'Facebook name',when:'Preferred time',addr:'Exact address (optional)',town:'Which town?',hood:'Neighbourhood (optional)',notes:'Anything else?',
 done:'Your work order is ready',almost:'Almost there',doneH:'Tap “Send on Messenger”. Your order is filled in for you (and copied, in case it is not, so you can paste it). Attach your photos and send. We will contact you to confirm.',almostH:'Fill in the items in red on the ticket, then you can send it.',
 order:'Work order',stProg:(a,b)=>`In progress · step ${a} of ${b}`,stMiss:n=>`${n} item${n>1?'s':''} missing`,stFlag:n=>`Complete · ${n} to confirm`,stOk:'Complete · ready to make',
 tKey:'Key',tQty:'Qty',tHave:'Have',tPh:'Photos',tSvc:'Service',tWhen:'Time',tWho:'Contact',tDur:'Time to make',tPay:'Payment',payV:'Cash preferred · e-Transfer accepted',est:'Estimate',tax:'Tax included',quote:'Quote after photos',
 miss:'Still needed',flag:'Locksmith will confirm',bring:'Please have ready',send:'Send on Messenger',copy:'Copy order text',copied:'Copied. Paste it into the chat.',copyFail:'Copy failed. Select the text manually.',
 foot:'Car key prices are per key, tax included. House and garage keys are quoted after we see your photos and requirements.',
-m:{type:'Key type',blank:'Original or universal',qty:'Quantity',make:'Make',model:'Model',year:'Year',style:'Key style',hbrand:'Key brand',need:'What you need',opener:'Opener brand',photo:'At least 1 photo',proof:'Confirm documents',agree:'Owner declaration',name:'Name',phone:'Phone',when:'Preferred time',addr:'Service address'}},
+m:{town:'Town',type:'Key type',blank:'Original or universal',qty:'Quantity',make:'Make',model:'Model',year:'Year',style:'Key style',hbrand:'Key brand',need:'What you need',opener:'Opener brand',photo:'At least 1 photo',proof:'Confirm documents',agree:'Owner declaration',name:'Name',phone:'Phone',when:'Preferred time',addr:'Service address'}},
 fr:{h1:'Faire faire une clé, simplement',lead:'Service mobile de clés d’auto à Saskatoon et environs. Répondez à quelques questions et nous préparons un bon de travail complet, puis nous vous contactons pour confirmer. Fini les allers-retours.',
 pills:['Environ 2 minutes','Service mobile gratuit à Saskatoon','Comptant ou virement Interac'],steps:['Type de clé','Détails','Photos','Vérification','Coordonnées','Résumé'],
 back:'Retour',next:'Suivant',restart:'Recommencer',e:{req:'Veuillez remplir ce champ',choose:'Veuillez choisir une option',phone:'Entrez un numéro valide (10 chiffres)',year:'Entrez une année entre 1980 et '+(new Date().getFullYear()+1),qty:'Entrez un nombre de 1 à 10',when:'Choisissez une date et une heure à venir',photo:'Ajoutez au moins 1 photo',chk:'Veuillez cocher cette case',box:n=>`Veuillez compléter ${n>1?`les ${n} éléments surlignés`:'l’élément surligné'} pour continuer.`,locked:'Veuillez d’abord terminer cette étape.'},
@@ -172,13 +172,13 @@ proofCar:'<b>Clés d’auto :</b> ayez sous la main le certificat d’immatricul
 proofHouse:'<b>Clés restreintes :</b> apportez une pièce d’identité avec photo et la carte d’autorisation, ou une lettre du gestionnaire de l’immeuble.',
 proofNone:'Aucun document supplémentaire. Ayez simplement votre clé d’origine sous la main, si vous l’avez.',
 proofChk:'J’aurai les documents indiqués ci-dessus sous la main',agree:'Je confirme être propriétaire ou utilisateur autorisé de cette serrure ou de ce véhicule, et que les informations sont exactes.',
-contact:'Comment vous joindre, et quand?',chint:'Nous vous contacterons avec les coordonnées ci-dessous.',service:'Zone de service',name:'Nom',phone:'Téléphone',fb:'Nom Facebook',when:'Moment souhaité',addr:'Adresse du service',notes:'Autre chose?',
+contact:'Où et quand?',chint:'Nous répondons sur Messenger. L’adresse exacte et le téléphone ne sont nécessaires qu’à la confirmation du rendez-vous; vous pouvez les laisser vides pour l’instant.',service:'Zone de service',name:'Prénom',phone:'Téléphone (facultatif)',fb:'Nom Facebook',when:'Moment souhaité',addr:'Adresse exacte (facultatif)',town:'Quelle ville?',hood:'Quartier (facultatif)',notes:'Autre chose?',
 done:'Votre bon de travail est prêt',almost:'Presque terminé',doneH:'Touchez « Envoyer sur Messenger ». Votre bon est déjà rempli (et copié, au cas où, pour le coller). Joignez vos photos et envoyez. Nous vous contacterons pour confirmer.',almostH:'Remplissez les éléments en rouge sur le bon, puis vous pourrez l’envoyer.',
 order:'Bon de travail',stProg:(a,b)=>`En cours · étape ${a} sur ${b}`,stMiss:n=>`${n} élément${n>1?'s':''} manquant${n>1?'s':''}`,stFlag:n=>`Complet · ${n} à confirmer`,stOk:'Complet · prêt à fabriquer',
 tKey:'Clé',tQty:'Qté',tHave:'En main',tPh:'Photos',tSvc:'Service',tWhen:'Moment',tWho:'Contact',tDur:'Délai',tPay:'Paiement',payV:'Comptant de préférence · virement Interac accepté',est:'Estimation',tax:'Taxes incluses',quote:'Soumission après photos',
 miss:'À compléter',flag:'Le serrurier confirmera',bring:'À préparer',send:'Envoyer sur Messenger',copy:'Copier le texte du bon',copied:'Copié. Collez-le dans la conversation.',copyFail:'Échec de la copie. Sélectionnez le texte manuellement.',
 foot:'Les prix des clés d’auto sont par clé, taxes incluses. Les clés de maison et de garage sont estimées après réception des photos et de vos besoins.',
-m:{type:'Type de clé',blank:'Origine ou universelle',qty:'Quantité',make:'Marque',model:'Modèle',year:'Année',style:'Type de clé',hbrand:'Marque de la clé',need:'Besoin',opener:'Marque de l’ouvre-porte',photo:'Au moins 1 photo',proof:'Confirmer les documents',agree:'Déclaration du propriétaire',name:'Nom',phone:'Téléphone',when:'Moment souhaité',addr:'Adresse du service'}}};
+m:{town:'Ville',type:'Type de clé',blank:'Origine ou universelle',qty:'Quantité',make:'Marque',model:'Modèle',year:'Année',style:'Type de clé',hbrand:'Marque de la clé',need:'Besoin',opener:'Marque de l’ouvre-porte',photo:'Au moins 1 photo',proof:'Confirmer les documents',agree:'Déclaration du propriétaire',name:'Nom',phone:'Téléphone',when:'Moment souhaité',addr:'Adresse du service'}}};
 // Each label: [English, French]
 const icon={
 car:'<svg viewBox="0 0 84 50"><rect x="4" y="7" width="34" height="36" rx="10" fill="currentColor"/><g fill="var(--paper)"><circle cx="21" cy="18" r="4"/><circle cx="21" cy="32" r="4"/></g><path d="M38 21h42v8l-5 3-5-3-5 3-5-3-5 3-5-3H38z" fill="currentColor"/></svg>',
@@ -202,7 +202,7 @@ let lang='en';try{lang=localStorage.getItem('keylang')||(navigator.language||'')
 const t=k=>I[lang][k]??I.en[k];const L=a=>a[lang==='fr'&&a[1]?1:0];const E=a=>a[0];
 const d=new Date();
 const id='K'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+(Math.floor(Math.random()*900)+100);
-const S={type:null,orig:'have',qty:1,car:{make:'',model:'',year:'',vin:'',style:'',blank:'',spare:''},house:{brand:'',dnd:''},garage:{need:'',brand:'',learn:'',age:''},shots:{},proof:false,agree:false,mode:'sk',when:'',name:'',phone:'',fb:'',addr:'',note:''};
+const S={type:null,orig:'have',qty:1,car:{make:'',model:'',year:'',vin:'',style:'',blank:'',spare:''},house:{brand:'',dnd:''},garage:{need:'',brand:'',learn:'',age:''},shots:{},proof:false,agree:false,mode:'sk',town:'',when:'',name:'',phone:'',fb:'',addr:'',note:''};
 let step=0;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -249,9 +249,9 @@ const views=[
  <div data-f="agree"><label class="chk" data-f="agree"><input type="checkbox" data-c="agree" ${S.agree?'checked':''}><span>${t('agree')}</span></label>${ER('agree')}</div>`,
 ()=>`<h2>${t('contact')}</h2><p class="hint">${t('chint')}</p>
  <div class="f" data-f="mode"><div class="lb">${t('service')}<em>*</em></div>${chips('mode',Object.fromEntries(Object.entries(MODE).map(([k,a])=>[k,[a]])))}</div>
- ${fld('addr',t('addr'),1,'')}
- <div class="row2">${fld('name',t('name'),1,'')}${fld('phone',t('phone'),1,'(306) 555-0123','tel')}</div>
- <div class="row2">${fld('fb',t('fb'),0,'')}${fld('when',t('when'),1,'','datetime-local')}</div>
+ <div class="row2">${S.mode==='out'?fld('town',t('town'),1,(lang==='fr'?'ex. ':'e.g. ')+'Warman'):fld('town',t('hood'),0,(lang==='fr'?'ex. ':'e.g. ')+'Stonebridge')}${fld('when',t('when'),1,'','datetime-local')}</div>
+ <div class="row2">${fld('name',t('name'),1,'')}${fld('phone',t('phone'),0,'(306) 555-0123','tel')}</div>
+ ${fld('addr',t('addr'),0,'')}
  <div class="f"><label for="f-note">${t('notes')}</label><textarea id="f-note" data-k="note">${esc(S.note)}</textarea></div>`,
 ()=>{const r=check();return`<h2>${r.miss.length?t('almost'):t('done')}</h2><p class="hint">${r.miss.length?t('almostH'):t('doneH')}</p>`}];
 
@@ -266,8 +266,8 @@ function stepErrs(i){const E2=t('e'),o=[],add=(k,m)=>o.push([k,m]),blank=v=>!Str
   const q=+S.qty;if(!(Number.isInteger(q)&&q>=1&&q<=10))add('qty',E2.qty)}
  if(i===2&&!shotList().some(([k])=>S.shots[k]))add('photo',E2.photo);
  if(i===3){if(needProof()&&!S.proof)add('proof',E2.chk);if(!S.agree)add('agree',E2.chk)}
- if(i===4){if(blank(S.addr))add('addr',E2.req);if(blank(S.name))add('name',E2.req);
-  const dg=S.phone.replace(/\D/g,'');if(!(dg.length===10||(dg.length===11&&dg[0]==='1')))add('phone',blank(S.phone)?E2.req:E2.phone);
+ if(i===4){if(S.mode==='out'&&blank(S.town))add('town',E2.req);if(blank(S.name))add('name',E2.req);
+  const dg=S.phone.replace(/\D/g,'');if(!blank(S.phone)&&!(dg.length===10||(dg.length===11&&dg[0]==='1')))add('phone',E2.phone);
   if(!S.when)add('when',E2.req);else if(new Date(S.when)<new Date())add('when',E2.when)}
  return o}
 const shown=new Set();
@@ -296,8 +296,8 @@ function check(en){const tt=en?I.en:I[lang],M=tt.m,LL=en?E:L,miss=[],flag=[],bri
  if(!list.some(([k])=>S.shots[k]))miss.push(M.photo);
  if(needProof()&&!S.proof)miss.push(M.proof);
  if(!S.agree)miss.push(M.agree);
- if(!S.name)miss.push(M.name);if(!S.phone)miss.push(M.phone);if(!S.when)miss.push(M.when);
- if(!S.addr)miss.push(M.addr);
+ if(!S.name)miss.push(M.name);if(!S.when)miss.push(M.when);
+ if(S.mode==='out'&&!S.town.trim())miss.push(M.town);
  const F=(a,b)=>flag.push(en||lang!=='fr'?a:b);
  if(S.type==='car'&&S.orig==='lost')F('All keys lost: cut by VIN; ownership proof required','Toutes les clés perdues : taille par NIV; preuve de propriété requise');
  if(S.type==='car'&&S.car.blank==='oem')F('OEM key requested: check stock / order time and quote','Clé d’origine demandée : vérifier le stock / délai et le prix');
@@ -322,8 +322,8 @@ function check(en){const tt=en?I.en:I[lang],M=tt.m,LL=en?E:L,miss=[],flag=[],bri
 
 function summary(){const r=check(true),e=est(),it=item();
  const sub=S.type==='car'?` (${S.car.make} ${S.car.model} ${S.car.year}${it?', '+E(it[0]):''}${S.car.blank?', '+E(BLANK[S.car.blank][0]):''}${S.car.vin?', VIN '+S.car.vin:''})`:S.type==='house'&&S.house.brand?` (${E(HBRAND[S.house.brand][0])})`:S.type==='garage'&&it?` (${E(it[0])}${S.garage.brand?', '+E(GBRAND[S.garage.brand][0]):''}${S.garage.learn&&S.garage.learn!=='ns'?', learn button '+E(LEARN[S.garage.learn][0]):''}${S.garage.age?', ~'+S.garage.age:''})`:'';
- const L1=[`WORK ORDER ${id}`,`Key: ${S.type?E(TYPES[S.type].n):'-'}${sub}`,`Qty: ${S.qty}`,`Has: ${E(ORIG[S.orig])}`,`Service: ${E(MODE[S.mode])}${S.addr?' - '+S.addr:''}`,`Time: ${S.when.replace('T',' ')||'-'}`,
- `Contact: ${S.name} ${S.phone}${S.fb?' / FB '+S.fb:''}`,`Estimate: ${price(e,1)}${Array.isArray(e)?' CAD, tax included':''}`,`Payment: cash preferred, e-Transfer OK`,`Photos: ${Object.keys(S.shots).length} (sending next)`,`Language: ${lang==='fr'?'French':'English'}`,`Source: ${SRC||'facebook / direct'}`];
+ const L1=[`WORK ORDER ${id}`,`Key: ${S.type?E(TYPES[S.type].n):'-'}${sub}`,`Qty: ${S.qty}`,`Has: ${E(ORIG[S.orig])}`,`Service: ${E(MODE[S.mode])}${S.town?' - '+S.town:''}${S.addr?', '+S.addr:''}`,`Time: ${S.when.replace('T',' ')||'-'}`,
+ `Contact: ${S.name}${S.phone?' '+S.phone:' (reply on Messenger)'}`,`Estimate: ${price(e,1)}${Array.isArray(e)?' CAD, tax included':''}`,`Payment: cash preferred, e-Transfer OK`,`Photos: ${Object.keys(S.shots).length} (sending next)`,`Language: ${lang==='fr'?'French':'English'}`,`Source: ${SRC||'facebook / direct'}`];
  if(r.flag.length)L1.push('To confirm: '+r.flag.join('; '));
  if(S.note)L1.push('Notes: '+S.note);
  return L1.join('\n')}
@@ -337,7 +337,7 @@ function ticket(){const r=check(),e=est(),it=item(),n=Object.keys(S.shots).lengt
  <span class="st ${st[0]}">${st[1]}</span><div class="meter" role="img" aria-label="${r.pct}%"><i style="width:${r.pct}%"></i></div>
  <dl><dt>${t('tKey')}</dt><dd>${S.type?L(TYPES[S.type].n):'—'}${it?' · '+L(it[0]):''}${sub}</dd>
  <dt>${t('tQty')}</dt><dd>${esc(S.qty)}</dd><dt>${t('tHave')}</dt><dd>${L(ORIG[S.orig])}</dd><dt>${t('tPh')}</dt><dd>${n}</dd>
- <dt>${t('tSvc')}</dt><dd>${L(MODE[S.mode])}</dd><dt>${t('tWhen')}</dt><dd>${esc(S.when.replace('T',' '))||'—'}</dd>
+ <dt>${t('tSvc')}</dt><dd>${L(MODE[S.mode])}${S.town?' · '+esc(S.town):''}</dd><dt>${t('tWhen')}</dt><dd>${esc(S.when.replace('T',' '))||'—'}</dd>
  <dt>${t('tWho')}</dt><dd>${esc(S.name)||'—'} ${esc(S.phone)}</dd><dt>${t('tDur')}</dt><dd>${dur()}</dd><dt>${t('tPay')}</dt><dd>${t('payV')}</dd></dl>
  <div class="price"><small>${t('est')} (CAD)</small><b>${price(e)}</b><small>${t('tax')}</small></div>
  ${r.miss.length&&last?`<div class="sec">${t('miss')}</div><ul class="lst miss">${r.miss.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
