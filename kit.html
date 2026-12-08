@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Owner Toolkit</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Owner's copy-paste toolkit: same warm palette as the request form. */
+:root{--bg:#faf6f0;--paper:#fff;--ink:#2e2520;--mute:#6f625a;--line:#e8ddd0;--head:#f3e6d4;--brass:#c8662e;--brass2:#a4500f;--soft:#fdf1e4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+header{background:var(--head);border-bottom:1px solid var(--line);padding:clamp(24px,4vw,44px) max(5vw,16px)}
+h1{font:800 clamp(28px,4vw,40px)/1.1 "Inter Tight",Inter,sans-serif;margin:0 0 8px}
+header p{margin:0;color:var(--mute);max-width:40em}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.links a{background:#fffaf3;border:1px solid #e3c6a6;color:var(--brass2);font-weight:700;border-radius:99px;padding:8px 14px;text-decoration:none;font-size:14px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;z-index:2}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:6px 12px;border-radius:99px;background:var(--paper);border:1px solid var(--line)}
+main{max-width:900px;margin:auto;padding:24px max(5vw,16px) 60px}
+h2{font:700 22px "Inter Tight",Inter,sans-serif;margin:34px 0 4px;scroll-margin-top:70px}
+.sub{color:var(--mute);margin:0 0 12px;font-size:15px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fffcf8}
+.ch b{font-size:15px}.ch small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+button{flex:none;font:700 15px Inter,sans-serif;background:var(--brass);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 18px;cursor:pointer}
+button.ok{background:#2f7d4f}
+button:focus-visible,a:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+pre{margin:0;padding:14px 16px;white-space:pre-wrap;word-break:break-word;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:340px;overflow:auto}
+.poster{display:flex;gap:16px;align-items:center;padding:14px 16px;flex-wrap:wrap}
+.poster img{width:160px;border-radius:10px;border:1px solid var(--line)}
+.poster a{color:var(--brass2);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+ <h1>店主工具箱</h1>
+ <p>所有要复制粘贴的文字都在这里：给 AI（Muse、Meta AI 等）的业务资料、自动回复、快捷回复、帖子文案。点「复制」，再去对应的地方粘贴。</p>
+ <div class="links"><a href="./">打开表单</a><a href="ai.txt">AI 资料纯文本</a><a href="poster.png">Marketplace 主图</a></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"><p>Loading…</p></main>
+<script>
+{
+const FORM='https://ariosoren.github.io/Keys/';
+const BRIEF="BUSINESS BRIEF FOR AI ASSISTANTS\nSaskatoon Auto Repair & Tire Service — mobile car key & garage remote service\nRequest form (send every customer here): https://ariosoren.github.io/Keys/\nFacebook Page: Saskatoon Auto Repair & Tire Service\n\nROLE\nYou answer customer messages for this business. Be short, friendly and clear.\nAlways guide the customer to fill in the 2-minute request form first:\nhttps://ariosoren.github.io/Keys/\nAfter they send the form, the owner contacts them personally to confirm the time.\nReply in English, or in French if the customer writes in French.\n\nSERVICES\n- Car keys and fobs (main service)\n- House keys (quote after photos)\n- Garage door remotes, keypads, car built-in garage buttons (quote after photos)\n\nCAR KEY PRICES (per key, tax included)\n- Door key only (cut, opens doors, does NOT start the car): $50\n- Key with ignition chip (starts the car): $100\n- Complete remote key (chip + lock/unlock buttons): $150\n- Push-to-start / smart key or unsure: quoted after photos\nKey options: original (OEM) key — we check stock, some must be ordered;\nor universal key — generic, may look different, does not fit every model.\n\nHOUSE KEYS & GARAGE REMOTES\nQuoted after we see photos and requirements. Ask the customer to use the form and add photos.\n\nSERVICE AREA\n- Saskatoon: free mobile service (we come to the customer)\n- Nearby towns: $20 travel fee\nWe do not give out a shop address.\n\nWHAT THE CUSTOMER NEEDS (car keys)\n- Vehicle registration and photo ID with the same name\n- The vehicle must be at the service address\n- Photos help: the key (both sides) and the VIN sticker\n\nPAYMENT\nCash preferred. Interac e-Transfer accepted.\n\nRULES\n- Never promise a time slot; the owner confirms times.\n- Never give a final price for items that are \"quoted after photos\".\n- Never share any address.\n- Never ask for card numbers or passwords.\n- If unsure, ask the customer to fill in the form and say the owner will reply soon.\n"; // kept in sync with ai.txt
+const S=[
+{id:'ai',h:'给 AI 的业务资料',d:'整段复制给 Muse、Meta AI 或其他 AI，开头告诉它：“请按以下资料回复顾客”。能读网址的 AI，直接把 ai.txt 链接发给它。',items:[
+ {t:'完整业务资料（英文）',u:'给 Muse / Meta AI / ChatGPT',x:BRIEF},
+ {t:'AI 资料网址',u:'能读网页的 AI，直接给它这个链接',x:FORM+'ai.txt'}]},
+{id:'auto',h:'Messenger 自动回复',d:'Meta Business Suite → Inbox → Automations。',items:[
+ {t:'Auto reply（首次消息自动回复）',u:'Automations → Auto reply',x:`Hi, thanks for reaching out! 👋 Get your car key / garage remote quote in 2 minutes here: ${FORM}\nSend us the form and we'll contact you to confirm. Free mobile service in Saskatoon.`},
+ {t:'Away message（忙碌时）',u:'Automations → Away message',x:`We're out on a job right now 🔑 Fill in this 2-minute form and we'll get back to you soon: ${FORM}`},
+ {t:'FAQ：How much is a car key?',u:'Automations → Frequently asked questions',x:`Door key (no start) $50 · Key with chip $100 · Full remote key $150, tax included. Get your quote: ${FORM}`},
+ {t:'FAQ：Do you come to me?',u:'Frequently asked questions',x:'Yes! Free mobile service in Saskatoon, $20 for nearby towns.'},
+ {t:'FAQ：How do I pay?',u:'Frequently asked questions',x:'Cash preferred, Interac e-Transfer accepted.'}]},
+{id:'saved',h:'快捷回复（收到工单后）',d:'Inbox 回复框旁的 Saved replies。方括号里的内容发送前改掉。',items:[
+ {t:'确认预约',x:"Thanks! Your order is confirmed. We'll be at your address on [day] around [time]. Please have your registration and photo ID ready, and the vehicle on site."},
+ {t:'原车钥匙需订货',x:"We don't have the original (OEM) key in stock — it takes about [X] days to order. Or we can do a universal key sooner for $[price]. Which do you prefer?"},
+ {t:'报价（家门钥匙 / 车库遥控）',x:'Thanks for the photos! The price for this is $[X], tax included. Would you like to book a time?'},
+ {t:'需要补照片',x:"Thanks! Could you send a clear photo of [the key, both sides / the VIN sticker / the opener's label]? Then we can confirm the price."},
+ {t:'完成后感谢 + 求好评',x:'Thanks for choosing us! 🔑 If you were happy with the service, a quick recommendation on our Facebook Page would mean a lot.'}]},
+{id:'personal',h:'个人号私信',d:'手机“文本替换”里，输入码设为 kk。',items:[
+ {t:'kk 快捷短语',x:`Thanks! Get your quote in 2 min here (photos help): ${FORM} — we'll contact you right after.`}]},
+{id:'posts',h:'帖子文案',d:'Marketplace 帖子描述、主页置顶帖。主图在页面顶部「Marketplace 主图」。',items:[
+ {t:'Marketplace 描述开头',x:`🔑 Fastest way to get your key: scan the QR code in the photos, or open\n${FORM}\nFill in the 2-min form (car, key type, photos) and we'll contact you right away.\n\nDoor key $50 · Chip key $100 · Full remote key $150 (tax included)\nFree mobile service in Saskatoon, nearby towns +$20. Cash or e-Transfer.`},
+ {t:'主页置顶帖',x:`🔑 Lost your car key or need a spare?\nDoor key $50 · Chip key $100 · Remote key $150 (tax included)\nFree mobile service in Saskatoon, nearby towns +$20. Cash or e-Transfer.\nGet your quote in 2 minutes 👉 ${FORM}`},
+ {t:'主页简介 Bio',x:'Car keys from $50 · Garage remotes · Free mobile service in Saskatoon. Get a quote in 2 min ↓'}]}];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let n=0;
+document.getElementById('nav').innerHTML=S.map(s=>`<a href="#${s.id}">${s.h}</a>`).join('');
+document.getElementById('main').innerHTML=S.map(s=>`<h2 id="${s.id}">${s.h}</h2><p class="sub">${s.d}</p>`+s.items.map(i=>{const k='c'+(n++);i.k=k;
+ return`<div class="card"><div class="ch"><b>${esc(i.t)}${i.u?`<small>${esc(i.u)}</small>`:''}</b><button type="button" data-c="${k}">复制</button></div><pre id="${k}">${esc(i.x||'Loading…')}</pre></div>`}).join('')).join('')
+ +`<h2>Marketplace 主图</h2><div class="card poster"><img src="poster.png" alt="Marketplace poster with prices and QR code"><div>1080×1080，扫码直达表单。<br><a href="poster.png">打开大图</a>，长按或右键保存。</div></div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const txt=document.getElementById(b.dataset.c).textContent;
+ try{await navigator.clipboard.writeText(txt);b.textContent='已复制 ✓';b.classList.add('ok')}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.c));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='已选中，请手动复制'}
+ setTimeout(()=>{b.textContent='复制';b.classList.remove('ok')},2000)});
+}
+</script>
+</body>
+</html>
