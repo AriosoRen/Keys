@@ -190,6 +190,7 @@ const LEARN={yel:[['Yellow','Jaune'],'#f2c230'],pur:[['Purple','Violet'],'#7a3fb
 const ORIG={have:['I have a working one','J’en ai un qui fonctionne'],photo:['Only a photo','Seulement une photo'],lost:['None / all lost','Aucun / tous perdus']};
 const MODE={sk:['Saskatoon: free mobile service','Saskatoon : service mobile gratuit'],out:['Outside Saskatoon (nearby towns): $20 travel fee','Hors de Saskatoon (villes voisines) : 20 $ de déplacement']};
 const STEPN=6;
+let SRC='';try{SRC=(new URLSearchParams(location.search).get('src')||'').replace(/[^a-z0-9-]/gi,'').slice(0,20)}catch(e){}
 let lang='en';try{lang=localStorage.getItem('keylang')||(navigator.language||'').slice(0,2)}catch(e){}if(lang!=='fr')lang='en';
 const t=k=>I[lang][k]??I.en[k];const L=a=>a[lang==='fr'&&a[1]?1:0];const E=a=>a[0];
 const d=new Date();
@@ -289,7 +290,7 @@ function check(en){const tt=en?I.en:I[lang],M=tt.m,LL=en?E:L,miss=[],flag=[],bri
 function summary(){const r=check(true),e=est(),it=item();
  const sub=S.type==='car'?` (${S.car.make} ${S.car.model} ${S.car.year}${it?', '+E(it[0]):''}${S.car.blank?', '+E(BLANK[S.car.blank][0]):''}${S.car.vin?', VIN '+S.car.vin:''})`:S.type==='house'&&S.house.brand?` (${E(HBRAND[S.house.brand][0])})`:S.type==='garage'&&it?` (${E(it[0])}${S.garage.brand?', '+E(GBRAND[S.garage.brand][0]):''}${S.garage.learn&&S.garage.learn!=='ns'?', learn button '+E(LEARN[S.garage.learn][0]):''}${S.garage.age?', ~'+S.garage.age:''})`:'';
  const L1=[`WORK ORDER ${id}`,`Key: ${S.type?E(TYPES[S.type].n):'-'}${sub}`,`Qty: ${S.qty}`,`Has: ${E(ORIG[S.orig])}`,`Service: ${E(MODE[S.mode])}${S.addr?' - '+S.addr:''}`,`Time: ${S.when.replace('T',' ')||'-'}`,
- `Contact: ${S.name} ${S.phone}${S.fb?' / FB '+S.fb:''}`,`Estimate: ${price(e,1)}${Array.isArray(e)?' CAD, tax included':''}`,`Payment: cash preferred, e-Transfer OK`,`Photos: ${Object.keys(S.shots).length} (sending next)`,`Language: ${lang==='fr'?'French':'English'}`];
+ `Contact: ${S.name} ${S.phone}${S.fb?' / FB '+S.fb:''}`,`Estimate: ${price(e,1)}${Array.isArray(e)?' CAD, tax included':''}`,`Payment: cash preferred, e-Transfer OK`,`Photos: ${Object.keys(S.shots).length} (sending next)`,`Language: ${lang==='fr'?'French':'English'}`,`Source: ${SRC||'facebook / direct'}`];
  if(r.flag.length)L1.push('To confirm: '+r.flag.join('; '));
  if(S.note)L1.push('Notes: '+S.note);
  return L1.join('\n')}
