@@ -50,6 +50,13 @@ h2{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
 .f{margin-bottom:20px}
 .f>label,.f>.lb{display:block;font-weight:700;margin-bottom:8px}
 .f em{color:var(--red);font-style:normal}
+.err{display:none;color:var(--red);font-size:14px;font-weight:500;margin:6px 0 0}
+.bad>.err{display:block}
+.bad input[type=text],.bad input[type=tel],.bad input[type=number],.bad input[type=datetime-local]{border-color:var(--red);background:#fff7f6}
+.bad .opt,.bad.shots .shot{border-color:#e7a29c}
+.chk.bad{border-color:var(--red);background:#fff7f6}
+.errbox{display:none;background:#fde8e6;color:var(--red);border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;margin:0 0 18px}
+.errbox.on{display:block}
 .f .sub{display:block;font-weight:400;color:var(--mute);font-size:14px}
 input[type=text],input[type=tel],input[type=number],input[type=datetime-local],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:46px}
 textarea{min-height:80px;resize:vertical}
@@ -130,7 +137,7 @@ const fmt=n=>'$'+Math.round(n);
 const I={
 en:{h1:'Get a key made, the easy way',lead:'Mobile car key service in Saskatoon and area. Answer a few questions and we put together a complete work order, then we contact you to confirm. No back-and-forth.',
 pills:['About 2 minutes','Free mobile service in Saskatoon','Cash or e-Transfer'],steps:['Key type','Details','Photos','Verification','Contact','Review'],
-back:'Back',next:'Next',restart:'Start over',
+back:'Back',next:'Next',restart:'Start over',e:{req:'Please fill this in',choose:'Please choose one',phone:'Enter a valid phone number (10 digits)',year:'Enter a year between 1980 and '+(new Date().getFullYear()+1),qty:'Enter a number from 1 to 10',when:'Pick a date and time in the future',photo:'Add at least 1 photo',chk:'Please tick this box',box:n=>`Please complete the ${n} highlighted item${n>1?'s':''} to continue.`,locked:'Please finish this step first.'},
 q1:'What do you need?',h1t:'Pick the closest match. Not sure? Your photos will help us confirm.',
 detail:'Details',dhint:'This tells us whether we can do it, how, and what it costs.',
 have:'What do you have right now?',qty:'How many?',
@@ -145,14 +152,14 @@ proofNone:'No extra documents needed. Just have your original key ready, if you 
 proofChk:'I will have the documents listed above ready',agree:'I confirm I am the owner or authorized user of this lock or vehicle, and the information is accurate.',
 contact:'How do we reach you, and when?',chint:'We will contact you using the details below.',service:'Service area',name:'Name',phone:'Phone',fb:'Facebook name',when:'Preferred time',addr:'Service address',notes:'Anything else?',
 done:'Your work order is ready',almost:'Almost there',doneH:'Tap “Send on Messenger”. Your order is filled in for you (and copied, in case it is not, so you can paste it). Attach your photos and send. We will contact you to confirm.',almostH:'Fill in the items in red on the ticket, then you can send it.',
-order:'Work order',stMiss:n=>`${n} item${n>1?'s':''} missing`,stFlag:n=>`Complete · ${n} to confirm`,stOk:'Complete · ready to make',
+order:'Work order',stProg:(a,b)=>`In progress · step ${a} of ${b}`,stMiss:n=>`${n} item${n>1?'s':''} missing`,stFlag:n=>`Complete · ${n} to confirm`,stOk:'Complete · ready to make',
 tKey:'Key',tQty:'Qty',tHave:'Have',tPh:'Photos',tSvc:'Service',tWhen:'Time',tWho:'Contact',tDur:'Time to make',tPay:'Payment',payV:'Cash preferred · e-Transfer accepted',est:'Estimate',tax:'Tax included',quote:'Quote after photos',
 miss:'Still needed',flag:'Locksmith will confirm',bring:'Please have ready',send:'Send on Messenger',copy:'Copy order text',copied:'Copied. Paste it into the chat.',copyFail:'Copy failed. Select the text manually.',
 foot:'Car key prices are per key, tax included. House and garage keys are quoted after we see your photos and requirements.',
 m:{type:'Key type',blank:'Original or universal',qty:'Quantity',make:'Make',model:'Model',year:'Year',style:'Key style',hbrand:'Key brand',need:'What you need',opener:'Opener brand',photo:'At least 1 photo',proof:'Confirm documents',agree:'Owner declaration',name:'Name',phone:'Phone',when:'Preferred time',addr:'Service address'}},
 fr:{h1:'Faire faire une clé, simplement',lead:'Service mobile de clés d’auto à Saskatoon et environs. Répondez à quelques questions et nous préparons un bon de travail complet, puis nous vous contactons pour confirmer. Fini les allers-retours.',
 pills:['Environ 2 minutes','Service mobile gratuit à Saskatoon','Comptant ou virement Interac'],steps:['Type de clé','Détails','Photos','Vérification','Coordonnées','Résumé'],
-back:'Retour',next:'Suivant',restart:'Recommencer',
+back:'Retour',next:'Suivant',restart:'Recommencer',e:{req:'Veuillez remplir ce champ',choose:'Veuillez choisir une option',phone:'Entrez un numéro valide (10 chiffres)',year:'Entrez une année entre 1980 et '+(new Date().getFullYear()+1),qty:'Entrez un nombre de 1 à 10',when:'Choisissez une date et une heure à venir',photo:'Ajoutez au moins 1 photo',chk:'Veuillez cocher cette case',box:n=>`Veuillez compléter ${n>1?`les ${n} éléments surlignés`:'l’élément surligné'} pour continuer.`,locked:'Veuillez d’abord terminer cette étape.'},
 q1:'De quoi avez-vous besoin?',h1t:'Choisissez l’option la plus proche. Pas certain? Vos photos nous aideront à confirmer.',
 detail:'Détails',dhint:'Ces informations nous disent si c’est possible, comment, et à quel prix.',
 have:'Qu’avez-vous en main?',qty:'Combien?',
@@ -167,7 +174,7 @@ proofNone:'Aucun document supplémentaire. Ayez simplement votre clé d’origin
 proofChk:'J’aurai les documents indiqués ci-dessus sous la main',agree:'Je confirme être propriétaire ou utilisateur autorisé de cette serrure ou de ce véhicule, et que les informations sont exactes.',
 contact:'Comment vous joindre, et quand?',chint:'Nous vous contacterons avec les coordonnées ci-dessous.',service:'Zone de service',name:'Nom',phone:'Téléphone',fb:'Nom Facebook',when:'Moment souhaité',addr:'Adresse du service',notes:'Autre chose?',
 done:'Votre bon de travail est prêt',almost:'Presque terminé',doneH:'Touchez « Envoyer sur Messenger ». Votre bon est déjà rempli (et copié, au cas où, pour le coller). Joignez vos photos et envoyez. Nous vous contacterons pour confirmer.',almostH:'Remplissez les éléments en rouge sur le bon, puis vous pourrez l’envoyer.',
-order:'Bon de travail',stMiss:n=>`${n} élément${n>1?'s':''} manquant${n>1?'s':''}`,stFlag:n=>`Complet · ${n} à confirmer`,stOk:'Complet · prêt à fabriquer',
+order:'Bon de travail',stProg:(a,b)=>`En cours · étape ${a} sur ${b}`,stMiss:n=>`${n} élément${n>1?'s':''} manquant${n>1?'s':''}`,stFlag:n=>`Complet · ${n} à confirmer`,stOk:'Complet · prêt à fabriquer',
 tKey:'Clé',tQty:'Qté',tHave:'En main',tPh:'Photos',tSvc:'Service',tWhen:'Moment',tWho:'Contact',tDur:'Délai',tPay:'Paiement',payV:'Comptant de préférence · virement Interac accepté',est:'Estimation',tax:'Taxes incluses',quote:'Soumission après photos',
 miss:'À compléter',flag:'Le serrurier confirmera',bring:'À préparer',send:'Envoyer sur Messenger',copy:'Copier le texte du bon',copied:'Copié. Collez-le dans la conversation.',copyFail:'Échec de la copie. Sélectionnez le texte manuellement.',
 foot:'Les prix des clés d’auto sont par clé, taxes incluses. Les clés de maison et de garage sont estimées après réception des photos et de vos besoins.',
@@ -202,8 +209,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const get=k=>k.split('.').reduce((o,p)=>o?.[p],S);
 function put(k,v){const ps=k.split('.');let o=S;while(ps.length>1)o=o[ps.shift()];o[ps[0]]=v}
 const opt=(k,v,label,sub,dot)=>`<button type="button" class="opt" data-set="${k}" data-v="${v}" aria-pressed="${get(k)===v}"><b>${dot?`<i class="dot" style="background:${dot}"></i>`:''}${label}</b>${sub?`<small>${sub}</small>`:''}</button>`;
-const chips=(k,obj)=>`<div class="chips">${Object.entries(obj).map(([v,a])=>opt(k,v,L(Array.isArray(a[0])?a[0]:a),'',a[1]&&typeof a[1]==='string'?a[1]:'')).join('')}</div>`;
-const fld=(k,lab,req,ph,type='text',sub='')=>`<div class="f"><label for="f-${k}">${lab}${req?'<em>*</em>':''}${sub?`<span class="sub">${sub}</span>`:''}</label><input id="f-${k}" type="${type}" data-k="${k}" value="${esc(get(k))}" placeholder="${ph||''}"></div>`;
+const chips=(k,obj)=>`<div class="chips">${Object.entries(obj).map(([v,a])=>opt(k,v,L(Array.isArray(a[0])?a[0]:a),'',a[1]&&typeof a[1]==='string'?a[1]:'')).join('')}</div>${ER(k)}`;
+const ER=k=>`<p class="err" data-e="${k}" role="alert"></p>`;
+const fld=(k,lab,req,ph,type='text',sub='')=>`<div class="f" data-f="${k}"><label for="f-${k}">${lab}${req?'<em>*</em>':''}${sub?`<span class="sub">${sub}</span>`:''}</label><input id="f-${k}" type="${type}" data-k="${k}" value="${esc(get(k))}" placeholder="${ph||''}">${ER(k)}</div>`;
 const needProof=()=>S.type==='car'||(S.type==='house'&&(S.house.brand==='hs'||S.house.dnd==='yes'));
 
 function shotList(){
@@ -215,38 +223,63 @@ function shotList(){
 
 const views=[
 ()=>`<h2>${t('q1')}</h2><p class="hint">${t('h1t')}</p>
-<div class="types">${Object.entries(TYPES).map(([k,v])=>`<button type="button" class="opt" data-set="type" data-v="${k}" aria-pressed="${S.type===k}">${icon[k]}<b>${L(v.n)}</b><small>${L(v.d)}</small></button>`).join('')}</div>`,
+<div data-f="type"><div class="types">${Object.entries(TYPES).map(([k,v])=>`<button type="button" class="opt" data-set="type" data-v="${k}" aria-pressed="${S.type===k}">${icon[k]}<b>${L(v.n)}</b><small>${L(v.d)}</small></button>`).join('')}</div>${ER('type')}</div>`,
 ()=>{if(!S.type)return`<h2>${t('q1')}</h2>`;
  const origs=S.type==='garage'?{have:ORIG.have,lost:ORIG.lost}:ORIG;
  let h=`<h2>${L(TYPES[S.type].n)} · ${t('detail')}</h2><p class="hint">${t('dhint')}</p>
- <div class="f"><div class="lb">${t('have')}<em>*</em></div>${chips('orig',Object.fromEntries(Object.entries(origs).map(([k,a])=>[k,[a]])))}</div>`;
- if(S.type==='car')h+=`<div class="row2">${fld('car.make',t('make'),1,'Toyota')}${fld('car.model',t('model'),1,'Corolla')}${fld('car.year',t('year'),1,'2019','number')}</div>
- <div class="f"><div class="lb">${t('kstyle')}<em>*</em></div>${chips('car.style',CARSTYLE)}</div>
- <div class="f"><div class="lb">${t('blank')}<em>*</em></div><div class="tip">${t('blankTip')}</div>${chips('car.blank',BLANK)}</div>
+ <div class="f" data-f="orig"><div class="lb">${t('have')}<em>*</em></div>${chips('orig',Object.fromEntries(Object.entries(origs).map(([k,a])=>[k,[a]])))}</div>`;
+ if(S.type==='car')h+=`<div class="row2">${fld('car.make',t('make'),1,(lang==='fr'?'ex. ':'e.g. ')+'Toyota')}${fld('car.model',t('model'),1,(lang==='fr'?'ex. ':'e.g. ')+'Corolla')}${fld('car.year',t('year'),1,(lang==='fr'?'ex. ':'e.g. ')+'2019','number')}</div>
+ <div class="f" data-f="car.style"><div class="lb">${t('kstyle')}<em>*</em></div>${chips('car.style',CARSTYLE)}</div>
+ <div class="f" data-f="car.blank"><div class="lb">${t('blank')}<em>*</em></div><div class="tip">${t('blankTip')}</div>${chips('car.blank',BLANK)}</div>
  ${S.orig!=='lost'?`<div class="f"><div class="lb">${t('spare')}</div><div class="chips">${opt('car.spare','yes',t('yes'))}${opt('car.spare','no',t('no'))}</div></div>`:''}
  ${fld('car.vin',t('vin'),0,'',  'text',t('vinSub'))}`;
  if(S.type==='house')h+=`<div class="f"><div class="lb">${t('brand')}</div>${chips('house.brand',HBRAND)}</div>
  <div class="f"><div class="lb">${t('dnd')}</div><div class="chips">${opt('house.dnd','yes',t('yes'))}${opt('house.dnd','no',t('no'))}</div></div>`;
- if(S.type==='garage'){h+=`<div class="f"><div class="lb">${t('need')}<em>*</em></div>${chips('garage.need',GNEED)}</div>`;
-  if(S.garage.need&&S.garage.need!=='lock')h+=`<div class="f"><div class="lb">${t('opener')}<em>*</em></div>${chips('garage.brand',GBRAND)}</div>
+ if(S.type==='garage'){h+=`<div class="f" data-f="garage.need"><div class="lb">${t('need')}<em>*</em></div>${chips('garage.need',GNEED)}</div>`;
+  if(S.garage.need&&S.garage.need!=='lock')h+=`<div class="f" data-f="garage.brand"><div class="lb">${t('opener')}<em>*</em></div>${chips('garage.brand',GBRAND)}</div>
   <div class="f"><div class="lb">${t('learn')}<span class="sub">${t('learnSub')}</span></div>${chips('garage.learn',LEARN)}</div>
   ${fld('garage.age',t('age'),0,lang==='fr'?'ex. 10 ans':'e.g. 10 years')}`}
  h+=fld('qty',t('qty'),1,'','number');
  return h},
 ()=>{const list=shotList(),n=list.filter(([k])=>S.shots[k]).length;
  return`<h2>${t('photos')}</h2><p class="hint">${t('phint')(`${n} / ${list.length}`)}</p><div class="tip">${t('ptip')}</div>
- <div class="shots">${list.map(([k,a,b])=>`<label class="shot ${S.shots[k]?'has':''}">${S.shots[k]?`<img src="${S.shots[k]}" alt="">`:''}<b>${L(a)}</b><small>${S.shots[k]?t('retake'):L(b)}</small><input type="file" accept="image/*" data-shot="${k}" aria-label="${L(a)}"></label>`).join('')}</div>`},
+ <div class="shots" data-f="photo">${list.map(([k,a,b])=>`<label class="shot ${S.shots[k]?'has':''}">${S.shots[k]?`<img src="${S.shots[k]}" alt="">`:''}<b>${L(a)}</b><small>${S.shots[k]?t('retake'):L(b)}</small><input type="file" accept="image/*" data-shot="${k}" aria-label="${L(a)}"></label>`).join('')}</div><div data-f="photo">${ER('photo')}</div>`},
 ()=>`<h2>${t('ver')}</h2><p class="hint">${t('vhint')}</p>
- ${needProof()?`<div class="tip">${S.type==='car'?t('proofCar'):t('proofHouse')}</div><label class="chk"><input type="checkbox" data-c="proof" ${S.proof?'checked':''}><span>${t('proofChk')}</span></label>`:`<div class="tip">${t('proofNone')}</div>`}
- <label class="chk"><input type="checkbox" data-c="agree" ${S.agree?'checked':''}><span>${t('agree')}</span></label>`,
+ ${needProof()?`<div class="tip">${S.type==='car'?t('proofCar'):t('proofHouse')}</div><div data-f="proof"><label class="chk" data-f="proof"><input type="checkbox" data-c="proof" ${S.proof?'checked':''}><span>${t('proofChk')}</span></label>${ER('proof')}</div>`:`<div class="tip">${t('proofNone')}</div>`}
+ <div data-f="agree"><label class="chk" data-f="agree"><input type="checkbox" data-c="agree" ${S.agree?'checked':''}><span>${t('agree')}</span></label>${ER('agree')}</div>`,
 ()=>`<h2>${t('contact')}</h2><p class="hint">${t('chint')}</p>
- <div class="f"><div class="lb">${t('service')}<em>*</em></div>${chips('mode',Object.fromEntries(Object.entries(MODE).map(([k,a])=>[k,[a]])))}</div>
+ <div class="f" data-f="mode"><div class="lb">${t('service')}<em>*</em></div>${chips('mode',Object.fromEntries(Object.entries(MODE).map(([k,a])=>[k,[a]])))}</div>
  ${fld('addr',t('addr'),1,'')}
- <div class="row2">${fld('name',t('name'),1,'')}${fld('phone',t('phone'),1,'(416) 555-0123','tel')}</div>
+ <div class="row2">${fld('name',t('name'),1,'')}${fld('phone',t('phone'),1,'(306) 555-0123','tel')}</div>
  <div class="row2">${fld('fb',t('fb'),0,'')}${fld('when',t('when'),1,'','datetime-local')}</div>
  <div class="f"><label for="f-note">${t('notes')}</label><textarea id="f-note" data-k="note">${esc(S.note)}</textarea></div>`,
 ()=>{const r=check();return`<h2>${r.miss.length?t('almost'):t('done')}</h2><p class="hint">${r.miss.length?t('almostH'):t('doneH')}</p>`}];
 
+function stepErrs(i){const E2=t('e'),o=[],add=(k,m)=>o.push([k,m]),blank=v=>!String(v??'').trim();
+ const yr=new Date().getFullYear()+1;
+ if(i===0&&!S.type)add('type',E2.choose);
+ if(i===1&&S.type){
+  if(S.type==='car'){if(blank(S.car.make))add('car.make',E2.req);if(blank(S.car.model))add('car.model',E2.req);
+   const y=+S.car.year;if(!(y>=1980&&y<=yr))add('car.year',blank(S.car.year)?E2.req:E2.year);
+   if(!S.car.style)add('car.style',E2.choose);if(!S.car.blank)add('car.blank',E2.choose)}
+  if(S.type==='garage'){if(!S.garage.need)add('garage.need',E2.choose);else if(S.garage.need!=='lock'&&!S.garage.brand)add('garage.brand',E2.choose)}
+  const q=+S.qty;if(!(Number.isInteger(q)&&q>=1&&q<=10))add('qty',E2.qty)}
+ if(i===2&&!shotList().some(([k])=>S.shots[k]))add('photo',E2.photo);
+ if(i===3){if(needProof()&&!S.proof)add('proof',E2.chk);if(!S.agree)add('agree',E2.chk)}
+ if(i===4){if(blank(S.addr))add('addr',E2.req);if(blank(S.name))add('name',E2.req);
+  const dg=S.phone.replace(/\D/g,'');if(!(dg.length===10||(dg.length===11&&dg[0]==='1')))add('phone',blank(S.phone)?E2.req:E2.phone);
+  if(!S.when)add('when',E2.req);else if(new Date(S.when)<new Date())add('when',E2.when)}
+ return o}
+const shown=new Set();
+function paint(){const errs=shown.has(step)?stepErrs(step):[],m=new Map(errs);
+ document.querySelectorAll('#step [data-f]').forEach(el=>el.classList.toggle('bad',m.has(el.dataset.f)));
+ document.querySelectorAll('#step [data-e]').forEach(el=>{el.textContent=m.get(el.dataset.e)||''});
+ const bx=$('#errbox');bx.textContent=errs.length?t('e').box(errs.length):'';bx.classList.toggle('on',!!errs.length);return errs}
+function tryNext(){const errs=stepErrs(step);
+ if(errs.length){shown.add(step);paint();const el=document.querySelector('#step .bad');
+  if(el){el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.querySelector('input,button')?.focus({preventScroll:true})}
+  return false}
+ return true}
 function item(){
  if(S.type==='car')return CARSTYLE[S.car.style];
  if(S.type==='house')return HBRAND[S.house.brand]||HBRAND.ns;
@@ -296,7 +329,8 @@ function summary(){const r=check(true),e=est(),it=item();
  return L1.join('\n')}
 
 function ticket(){const r=check(),e=est(),it=item(),n=Object.keys(S.shots).length;
- const st=r.miss.length?['warn',t('stMiss')(r.miss.length)]:r.flag.length?['mid',t('stFlag')(r.flag.length)]:['ok',t('stOk')];
+ const last=step===STEPN-1;
+ const st=r.miss.length&&!last?['mid',t('stProg')(step+1,STEPN)]:r.miss.length?['warn',t('stMiss')(r.miss.length)]:r.flag.length?['mid',t('stFlag')(r.flag.length)]:['ok',t('stOk')];
  const sub=S.type==='car'&&S.car.make?`<br>${esc(S.car.make)} ${esc(S.car.model)} ${esc(S.car.year)}`:'';
  const off=r.miss.length?' off':'';
  $('#ticket').innerHTML=`<div class="tkh"><div><small>${t('order')}</small><b>${id}</b></div><div class="hole" aria-hidden="true"></div></div>
@@ -306,7 +340,7 @@ function ticket(){const r=check(),e=est(),it=item(),n=Object.keys(S.shots).lengt
  <dt>${t('tSvc')}</dt><dd>${L(MODE[S.mode])}</dd><dt>${t('tWhen')}</dt><dd>${esc(S.when.replace('T',' '))||'—'}</dd>
  <dt>${t('tWho')}</dt><dd>${esc(S.name)||'—'} ${esc(S.phone)}</dd><dt>${t('tDur')}</dt><dd>${dur()}</dd><dt>${t('tPay')}</dt><dd>${t('payV')}</dd></dl>
  <div class="price"><small>${t('est')} (CAD)</small><b>${price(e)}</b><small>${t('tax')}</small></div>
- ${r.miss.length?`<div class="sec">${t('miss')}</div><ul class="lst miss">${r.miss.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+ ${r.miss.length&&last?`<div class="sec">${t('miss')}</div><ul class="lst miss">${r.miss.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
  ${r.flag.length?`<div class="sec">${t('flag')}</div><ul class="lst flag">${r.flag.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
  ${r.bring.length?`<div class="sec">${t('bring')}</div><ul class="lst">${r.bring.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
  <div class="acts"><a class="btn dark${off}" href="https://m.me/${FB_ID}?text=${encodeURIComponent(summary())}" target="_blank" rel="noopener" id="send" aria-disabled="${!!r.miss.length}" ${r.miss.length?'tabindex="-1"':''}>${t('send')}</a>
@@ -318,10 +352,10 @@ function render(){
  $('#pills').innerHTML=t('pills').map(p=>`<span>${p}</span>`).join('');
  $('#lang').textContent=lang==='fr'?'English':'Français';$('#lang').setAttribute('aria-label',lang==='fr'?'Switch to English':'Passer au français');
  $('#prog').innerHTML=t('steps').map((s,i)=>`<button type="button" data-go="${i}" class="${i===step?'on':i<step?'done':''}" aria-current="${i===step?'step':'false'}"><i></i><span>${s}</span></button>`).join('');
- $('#step').innerHTML=views[step]();
+ $('#step').innerHTML='<div class="errbox" id="errbox" role="alert"></div>'+views[step]();
  $('#back').textContent=t('back');$('#back').disabled=step===0;
- $('#next').textContent=step===STEPN-1?t('restart'):t('next');$('#next').disabled=step===0&&!S.type;
- ticket()}
+ $('#next').textContent=step===STEPN-1?t('restart'):t('next');$('#next').disabled=false;
+ ticket();paint()}
 function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1800)}
 const go=i=>{step=i;render();$('.card').scrollIntoView({block:'start'})};
 
@@ -331,16 +365,18 @@ document.addEventListener('click',async ev=>{
   if(k==='type'||k==='orig'||k==='garage.need')S.shots={};
   if(k==='type'&&S.type==='garage'&&S.orig==='photo')S.orig='have';
   render();if(k==='type')setTimeout(()=>go(1),180);return}
- const g=ev.target.closest('[data-go]');if(g){go(+g.dataset.go);return}
+ const g=ev.target.closest('[data-go]');if(g){const to=+g.dataset.go;if(to<=step){go(to);return}
+  for(let i=0;i<to;i++)if(stepErrs(i).length){shown.add(i);go(i);if(i===step)tryNext();else toast(t('e').locked);return}
+  go(to);return}
  if(ev.target.closest('#send')){try{await navigator.clipboard.writeText(summary());toast(t('copied'))}catch(e){}return}
  if(ev.target.id==='copy'){try{await navigator.clipboard.writeText(summary());toast(t('copied'))}catch(e){toast(t('copyFail'))}}
 });
 $('#lang').onclick=()=>{lang=lang==='fr'?'en':'fr';try{localStorage.setItem('keylang',lang)}catch(e){}render()};
 $('#back').onclick=()=>{if(step>0)go(step-1)};
-$('#next').onclick=()=>go(step===STEPN-1?0:step+1);
-document.addEventListener('input',ev=>{const k=ev.target.dataset.k;if(k){put(k,ev.target.value);ticket()}});
+$('#next').onclick=()=>{if(step===STEPN-1){go(0);return}if(tryNext())go(step+1)};
+document.addEventListener('input',ev=>{const k=ev.target.dataset.k;if(k){put(k,ev.target.value);ticket();paint()}});
 document.addEventListener('change',ev=>{const el=ev.target;
- if(el.dataset.c){S[el.dataset.c]=el.checked;ticket()}
+ if(el.dataset.c){S[el.dataset.c]=el.checked;ticket();paint()}
  if(el.dataset.shot&&el.files[0]){if(S.shots[el.dataset.shot])URL.revokeObjectURL(S.shots[el.dataset.shot]);S.shots[el.dataset.shot]=URL.createObjectURL(el.files[0]);render()}});
 render();
 }
