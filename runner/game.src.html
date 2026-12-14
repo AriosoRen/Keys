@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>地铁大逃亡</title>
+<meta name="claude:search" content="A 3D endless runner game set on sunset train tracks, played on phones by swiping or on desktop with arrow keys. The runner jumps, rolls and switches between three lanes to dodge parked trains, hurdles and overhead bars while collecting coins and power-ups, with a chaser close behind after every stumble. Similar to subway runner and temple-run style endless runners.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#2a1a4f;--ink:#fff;--sun:#ffd23f;--coral:#ff5d73;--panel:rgba(32,18,64,.88);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1c1236;color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+font:16px/1.4 "ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px);display:none}
+#hud.on{display:block}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#score{font-size:34px;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.35);text-align:right}
+#best{font-size:13px;opacity:.85;text-align:right;margin-top:4px}
+#coins{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border-radius:99px;padding:4px 12px 4px 6px;font-size:20px;margin-top:8px}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#ffc928 45%,#d08a00);box-shadow:inset 0 0 0 2px #b86f00}
+#mult{color:var(--sun);font-size:18px;margin-left:8px}
+.btn-i{pointer-events:auto;width:44px;height:44px;border-radius:14px;border:0;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.btns{display:flex;gap:8px}
+#pups{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.pu{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border-radius:99px;padding:3px 10px 3px 4px;font-size:14px}
+.pu i{display:block;width:26px;height:26px;border-radius:50%;background-size:cover}
+.pu b{display:block;width:70px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+.pu b s{display:block;height:100%;background:var(--sun)}
+#warn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22%);transform:translateX(-50%);font-size:24px;color:#fff;background:var(--coral);padding:6px 16px;border-radius:12px;display:none;box-shadow:0 4px 0 #b3263c;white-space:nowrap}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(180deg,rgba(42,26,79,.25),rgba(28,14,54,.82) 60%);overflow:auto}
+.ov.on{display:flex}
+.card{width:min(440px,100%);text-align:center}
+h1{font-size:clamp(40px,12vw,56px);line-height:1.05;margin:0 0 6px;color:var(--sun);text-shadow:0 4px 0 #c2410c,0 8px 18px rgba(0,0,0,.4);font-weight:400}
+.sub{font-size:17px;margin:0 0 14px;opacity:.95}
+.duo{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:4px 0 12px}
+.duo figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}
+.duo img{width:96px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.duo .vs{font-size:26px;color:var(--coral);padding-bottom:34px}
+.duo .big img{width:118px}
+.lab{font-size:15px;margin:4px 0 8px;opacity:.9}
+#skins{display:flex;justify-content:center;gap:10px;margin-bottom:16px}
+#skins button{width:84px;padding:6px 4px 6px;border-radius:16px;border:3px solid transparent;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+#skins button img{width:58px;display:block;margin:0 auto 2px}
+#skins button[aria-pressed=true]{border-color:var(--sun);background:rgba(255,210,63,.18)}
+.go{display:block;width:100%;min-height:58px;border:0;border-radius:18px;background:var(--sun);color:#3b1d00;font:inherit;font-size:26px;cursor:pointer;box-shadow:0 6px 0 #c2840c;margin-top:6px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #c2840c}
+.ghost{display:block;width:100%;min-height:48px;border:2px solid rgba(255,255,255,.5);border-radius:16px;background:transparent;color:#fff;font:inherit;font-size:19px;cursor:pointer;margin-top:12px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.help{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px;font-size:13px;opacity:.9}
+.help div{background:rgba(255,255,255,.1);border-radius:10px;padding:6px 2px}
+.help b{display:block;font-size:18px;font-weight:400;color:var(--sun)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+.stats div{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 4px;font-size:13px}
+.stats b{display:block;font-size:28px;font-weight:400;color:var(--sun);line-height:1.1}
+#newbest{color:var(--coral);font-size:20px;margin:0;min-height:1.4em}
+#caughtImg{width:150px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));animation:wob 1.2s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-6deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#caughtImg{animation:none}}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:20px;background:#1c1236}
+</style>
+</head>
+<body>
+<div id="load">地铁大逃亡 · 正在加载…</div>
+
+<div id="hud">
+  <div class="row">
+    <div class="btns"><button class="btn-i" id="pauseB" aria-label="暂停">❚❚</button><button class="btn-i" id="muteB" aria-label="声音">♪</button></div>
+    <div>
+      <div id="score">0</div>
+      <div id="best">最高 0</div>
+      <div style="text-align:right"><span id="coins"><span class="coin"></span><span id="coinN">0</span></span><span id="mult"></span></div>
+      <div id="pups"></div>
+    </div>
+  </div>
+</div>
+<div id="warn">他追上来了！</div>
+
+<div class="ov on" id="menu"><div class="card">
+  <h1>地铁大逃亡</h1>
+  <p class="sub">在列车之间狂奔，别被他抓住！</p>
+  <div class="duo">
+    <figure><img id="menuP" alt="主角">主角</figure>
+    <span class="vs">VS</span>
+    <figure class="big"><img id="menuC" alt="追捕者">追捕者</figure>
+  </div>
+  <div class="lab">选择主角照片</div>
+  <div id="skins"></div>
+  <button class="go" id="startB">开始奔跑</button>
+  <div class="help">
+    <div><b>↑</b>上滑 跳跃</div><div><b>↓</b>下滑 翻滚</div><div><b>←</b>左滑 换道</div><div><b>→</b>右滑 换道</div>
+  </div>
+</div></div>
+
+<div class="ov" id="pause"><div class="card">
+  <h1>暂停</h1>
+  <button class="go" id="resumeB">继续</button>
+  <button class="ghost" id="quitB">回到主页</button>
+</div></div>
+
+<div class="ov" id="over"><div class="card">
+  <img id="caughtImg" alt="追捕者">
+  <h1>被抓住啦！</h1>
+  <p id="newbest"></p>
+  <div class="stats">
+    <div><b id="oScore">0</b>得分</div><div><b id="oCoins">0</b>金币</div><div><b id="oBest">0</b>最高</div>
+  </div>
+  <button class="go" id="againB">再跑一次</button>
+  <button class="ghost" id="homeB">换个主角</button>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+<script>
+{
+const FACES = __FACES__;
+const $ = id => document.getElementById(id);
+$('load').remove();
+
+/* ---------- constants ---------- */
+const LANE = 2.2, TOP = 3.1, RL = 7, G = 30, JUMP = 11, BOOST = 15.5;
+const SKINS = [
+  {face:'c', shirt:0x1d2340, pants:0xd8cdb6, name:'粉墙款'},
+  {face:'b', shirt:0x1b2038, pants:0xd5c9b0, name:'晴空款'},
+  {face:'a', shirt:0x55524f, pants:0x1e1e1e, name:'航展款'}
+];
+const CHASER = {face:'d', shirt:0xd9d0c1, pants:0x34507a};
+let skinIdx = 0;
+try { skinIdx = +localStorage.getItem('mdash-skin') || 0; } catch(e) {}
+if (!SKINS[skinIdx]) skinIdx = 0;
+let best = 0;
+try { best = +localStorage.getItem('mdash-best') || 0; } catch(e) {}
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const FOG = 0xf29a7a;
+scene.fog = new THREE.Fog(FOG, 45, 160);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 240);
+
+function cvs(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4;
+  return t;
+}
+scene.background = cvs(4, 256, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, '#2f2366'); gr.addColorStop(.45, '#a3467e'); gr.addColorStop(.7, '#f0786f'); gr.addColorStop(.85, '#f9b27a'); gr.addColorStop(1, '#f29a7a');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+
+scene.add(new THREE.HemisphereLight(0xffe4cc, 0x5a3a5a, 0.95));
+const sunL = new THREE.DirectionalLight(0xffd2a8, 0.85); sunL.position.set(-6, 10, 5); scene.add(sunL);
+
+/* ---------- textures ---------- */
+const texLoader = new THREE.TextureLoader();
+const faceTex = {};
+for (const k in FACES) faceTex[k] = texLoader.load(FACES[k]);
+
+const trackTex = cvs(128, 128, (g, w, h) => {
+  g.fillStyle = '#6b5a52'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,240,230' : '30,20,20'},${Math.random() * .18})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+  g.fillStyle = '#4a3328'; g.fillRect(6, 44, w - 12, 30);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(6, 70, w - 12, 4);
+});
+trackTex.wrapS = trackTex.wrapT = THREE.RepeatWrapping; trackTex.repeat.set(1, 150);
+const groundTex = cvs(128, 128, (g, w, h) => {
+  g.fillStyle = '#8a6f68'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,235,220' : '40,25,30'},${Math.random() * .16})`; g.fillRect(Math.random() * w, Math.random() * h, 4, 4); }
+});
+groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(10, 50);
+const stripeTex = cvs(64, 64, (g, w, h) => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8343f';
+  for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 24, 0); g.lineTo(i * 24 + 12, 0); g.lineTo(i * 24 + 12 + 64, h); g.lineTo(i * 24 + 64, h); g.fill(); }
+});
+stripeTex.wrapS = THREE.RepeatWrapping;
+const hazardTex = cvs(64, 64, (g, w, h) => {
+  g.fillStyle = '#ffcf1f'; g.fillRect(0, 0, w, h); g.fillStyle = '#222';
+  for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 24, 0); g.lineTo(i * 24 + 12, 0); g.lineTo(i * 24 + 12 + 64, h); g.lineTo(i * 24 + 64, h); g.fill(); }
+});
+hazardTex.wrapS = hazardTex.wrapT = THREE.RepeatWrapping;
+const winTex = cvs(64, 64, (g, w, h) => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  for (let y = 6; y < h; y += 16) for (let x = 6; x < w; x += 16) {
+    g.fillStyle = Math.random() < .3 ? '#ffe2a6' : 'rgba(40,30,70,.55)'; g.fillRect(x, y, 8, 9);
+  }
+});
+winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
+
+/* ---------- static world ---------- */
+const L = 300;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, L), new THREE.MeshLambertMaterial({map: groundTex}));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const tracks = [];
+const railMat = new THREE.MeshLambertMaterial({color: 0xb9b4c4, emissive: 0x1a1a26});
+const railGeo = new THREE.BoxGeometry(0.1, 0.14, L);
+for (let l = 0; l < 3; l++) {
+  const t = new THREE.Mesh(new THREE.PlaneGeometry(2.1, L), new THREE.MeshLambertMaterial({map: trackTex}));
+  t.rotation.x = -Math.PI / 2; t.position.set((l - 1) * LANE, 0.01, 0); scene.add(t); tracks.push(t);
+  for (const s of [-.62, .62]) { const r = new THREE.Mesh(railGeo, railMat); r.position.set((l - 1) * LANE + s, 0.07, 0); scene.add(r); tracks.push(r); }
+}
+const wallMat = new THREE.MeshLambertMaterial({color: 0xb7a4ad});
+for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, L), wallMat); w.position.set(s * 4.4, 0.55, 0); scene.add(w); tracks.push(w); }
+
+// poles with overhead arms
+const poleMat = new THREE.MeshLambertMaterial({color: 0x4b4560});
+const poles = [];
+for (let i = 0; i < 12; i++) {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 9.2, 0.22), poleMat); p.position.set(s * 4.2, 4.6, 0); g.add(p); }
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.18, 0.18), poleMat); arm.position.y = 9.1; g.add(arm);
+  g.position.z = -i * 18; scene.add(g); poles.push(g);
+}
+// buildings
+const bColors = [0x5b3f7a, 0x7a4a7c, 0x3f3a6b, 0x8c5a6e, 0x4e5a86, 0x6d4867];
+const bGeo = new THREE.BoxGeometry(1, 1, 1);
+const blds = [];
+const sideEnd = {'-1': 10, '1': 10};
+function placeB(b) {
+  const s = b.userData.side;
+  const w = 6 + Math.random() * 6, h = 8 + Math.random() * 26, d = 6 + Math.random() * 6;
+  b.scale.set(w, h, d);
+  b.position.set(s * (7 + w / 2 + Math.random() * 4), h / 2, sideEnd[s] - d / 2);
+  sideEnd[s] -= d + 1 + Math.random() * 3;
+  const m = b.material; m.color.setHex(bColors[(Math.random() * bColors.length) | 0]);
+  m.map.repeat.set(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3)));
+}
+for (const s of [-1, 1]) for (let i = 0; i < 26; i++) {
+  const t = winTex.clone(); t.needsUpdate = true;
+  const b = new THREE.Mesh(bGeo, new THREE.MeshLambertMaterial({map: t}));
+  b.userData.side = s; placeB(b); scene.add(b); blds.push(b);
+}
+
+/* ---------- characters ---------- */
+const SKIN = 0xe9b98f;
+function makeChar(spec, scale) {
+  const root = new THREE.Group();
+  const inner = new THREE.Group(); root.add(inner);
+  const mShirt = new THREE.MeshLambertMaterial({color: spec.shirt});
+  const mPants = new THREE.MeshLambertMaterial({color: spec.pants});
+  const mSkin = new THREE.MeshLambertMaterial({color: SKIN});
+  const mShoe = new THREE.MeshLambertMaterial({color: 0xf4f4f4});
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.42, 4, 10), mShirt); torso.position.y = 1.1; torso.scale.z = .75; inner.add(torso);
+  const hips = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.12, 4, 10), mPants); hips.position.y = 0.78; hips.scale.z = .75; inner.add(hips);
+  const limb = (r, len, top, mats, y) => {
+    const piv = new THREE.Group(); piv.position.y = y;
+    const a = new THREE.Mesh(new THREE.CapsuleGeometry(r, len * .45, 3, 8), mats[0]); a.position.y = -len * .28; piv.add(a);
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(r * .85, len * .45, 3, 8), mats[1]); b.position.y = -len * .72; piv.add(b);
+    return piv;
+  };
+  const legL = limb(0.12, 0.72, 0, [mPants, mSkin], 0.74); legL.position.x = -0.15;
+  const legR = limb(0.12, 0.72, 0, [mPants, mSkin], 0.74); legR.position.x = 0.15;
+  for (const lg of [legL, legR]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.32), mShoe); sh.position.set(0, -0.72, -0.05); lg.add(sh); inner.add(lg); }
+  const armL = limb(0.095, 0.62, 0, [mShirt, mSkin], 1.36); armL.position.x = -0.42; armL.rotation.z = -0.15;
+  const armR = limb(0.095, 0.62, 0, [mShirt, mSkin], 1.36); armR.position.x = 0.42; armR.rotation.z = 0.15;
+  inner.add(armL, armR);
+  const ft = faceTex[spec.face];
+  const head = new THREE.Sprite(new THREE.SpriteMaterial({map: ft, transparent: true}));
+  head.scale.set(1.05, 1.15, 1); head.position.y = 1.98; inner.add(head);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .3, depthWrite: false}));
+  shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
+  root.scale.setScalar(scale);
+  scene.add(root);
+  return {root, inner, legL, legR, armL, armR, head, shadow, mShirt, mPants, phase: 0};
+}
+function animChar(c, dt, rate, air, roll) {
+  c.phase += dt * rate;
+  const s = Math.sin(c.phase);
+  if (air) {
+    c.legL.rotation.x = 0.9; c.legR.rotation.x = -0.3; c.armL.rotation.x = -2.2; c.armR.rotation.x = -2.0;
+  } else {
+    c.legL.rotation.x = s * 0.9; c.legR.rotation.x = -s * 0.9;
+    c.armL.rotation.x = -s * 0.8; c.armR.rotation.x = s * 0.8;
+  }
+  const sq = roll ? 0.5 : 1;
+  c.inner.scale.y += (sq - c.inner.scale.y) * Math.min(1, dt * 18);
+  c.head.position.y = 1.98 * c.inner.scale.y + (roll ? 0.35 : 0);
+  c.inner.position.y = air || roll ? 0 : Math.abs(s) * 0.08;
+}
+
+const player = makeChar(SKINS[skinIdx], 1);
+const chaser = makeChar(CHASER, 1.12);
+function applySkin() {
+  const s = SKINS[skinIdx];
+  player.mShirt.color.setHex(s.shirt); player.mPants.color.setHex(s.pants);
+  player.head.material.map = faceTex[s.face]; player.head.material.needsUpdate = true;
+  $('menuP').src = FACES[s.face];
+  [...$('skins').children].forEach((b, i) => b.setAttribute('aria-pressed', i === skinIdx));
+}
+$('skins').innerHTML = SKINS.map((s, i) => `<button data-i="${i}"><img src="${FACES[s.face]}" alt="">${s.name}</button>`).join('');
+$('skins').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  skinIdx = +b.dataset.i; try { localStorage.setItem('mdash-skin', skinIdx); } catch(e) {}
+  applySkin(); sfx('coin');
+});
+$('menuC').src = FACES.d; $('caughtImg').src = FACES.d;
+applySkin();
+
+/* ---------- obstacles, coins, power-ups ---------- */
+const trainColors = [0xe9eef5, 0x2e7dd1, 0xf2b134];
+const matCache = {};
+function trainMats(ci, len) {
+  const key = ci + '_' + len;
+  if (matCache[key]) return matCache[key];
+  const col = trainColors[ci];
+  const hex = '#' + col.toString(16).padStart(6, '0');
+  const side = cvs(256, 128, (g, w, h) => {
+    g.fillStyle = hex; g.fillRect(0, 0, w, h);
+    g.fillStyle = ci === 0 ? '#e8343f' : '#ffffff'; g.fillRect(0, 84, w, 10);
+    g.fillStyle = '#1d2240'; for (let x = 14; x < w; x += 64) g.fillRect(x, 26, 40, 34);
+    g.fillStyle = 'rgba(255,255,255,.35)'; for (let x = 14; x < w; x += 64) g.fillRect(x + 4, 30, 10, 26);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, h - 10, w, 10);
+  });
+  side.wrapS = THREE.RepeatWrapping; side.repeat.set(len / 4, 1);
+  const front = cvs(128, 192, (g, w, h) => {
+    g.fillStyle = hex; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1d2240'; g.beginPath(); g.roundRect ? g.roundRect(14, 22, 100, 70, 10) : g.rect(14, 22, 100, 70); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(22, 28, 18, 56);
+    g.fillStyle = '#fff6b0'; g.beginPath(); g.arc(30, 140, 11, 0, 7); g.arc(98, 140, 11, 0, 7); g.fill();
+    g.fillStyle = ci === 0 ? '#e8343f' : '#fff'; g.fillRect(0, 116, w, 8);
+  });
+  const roof = new THREE.MeshLambertMaterial({color: 0x8f8a99});
+  const sm = new THREE.MeshLambertMaterial({map: side});
+  const fm = new THREE.MeshLambertMaterial({map: front});
+  return matCache[key] = [sm, sm, roof, roof, fm, fm];
+}
+const geoCache = {};
+const geo = (k, f) => geoCache[k] || (geoCache[k] = f());
+const mats = {
+  stripe: new THREE.MeshLambertMaterial({map: stripeTex}),
+  hazard: new THREE.MeshLambertMaterial({map: hazardTex}),
+  post: new THREE.MeshLambertMaterial({color: 0x3d3a48}),
+  under: new THREE.MeshLambertMaterial({color: 0x2a2633}),
+  coin: new THREE.MeshLambertMaterial({color: 0xffc928, emissive: 0x6b4200}),
+};
+
+let obs = [], coins = [], items = [];
+function addObs(o) { scene.add(o.mesh); obs.push(o); }
+function trainAt(l, z, len, ramp) {
+  const ci = (Math.random() * 3) | 0;
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(geo('t' + len, () => new THREE.BoxGeometry(2, 2.9, len)), trainMats(ci, len));
+  body.position.y = 1.65; g.add(body);
+  const u = new THREE.Mesh(geo('u' + len, () => new THREE.BoxGeometry(1.6, 0.3, len - 1)), mats.under); u.position.y = 0.15; g.add(u);
+  const x = (l - 1) * LANE;
+  g.position.set(x, 0, z - len / 2);
+  const o = {mesh: g, x, hw: 0.98, z0: z - len, z1: z, y0: 0, y1: TOP, solid: true};
+  if (ramp) {
+    const sl = Math.hypot(RL, TOP);
+    const r = new THREE.Mesh(geo('ramp', () => new THREE.BoxGeometry(1.9, 0.16, sl)), mats.hazard);
+    r.rotation.x = Math.atan2(TOP, RL); r.position.set(0, TOP / 2, len / 2 + RL / 2); g.add(r);
+    const sup = new THREE.Mesh(geo('sup', () => new THREE.BoxGeometry(1.5, TOP * .5, 0.25)), mats.post);
+    sup.position.set(0, TOP * .25, len / 2 + 1.6); g.add(sup);
+    o.ramp = {z0: z, z1: z + RL};
+  }
+  addObs(o);
+}
+function hurdle(l, z) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(geo('hb', () => new THREE.BoxGeometry(1.9, 0.42, 0.14)), mats.stripe); b.position.y = 0.75; g.add(b);
+  for (const s of [-.85, .85]) { const p = new THREE.Mesh(geo('hp', () => new THREE.BoxGeometry(0.12, 0.96, 0.4)), mats.post); p.position.set(s, 0.48, 0); g.add(p); }
+  g.position.set((l - 1) * LANE, 0, z);
+  addObs({mesh: g, x: (l - 1) * LANE, hw: 0.95, z0: z - 0.2, z1: z + 0.2, y0: 0, y1: 0.85});
+}
+function overhead(l, z) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(geo('ob', () => new THREE.BoxGeometry(1.9, 0.9, 0.16)), mats.stripe); b.position.y = 1.75; g.add(b);
+  for (const s of [-.9, .9]) { const p = new THREE.Mesh(geo('op', () => new THREE.BoxGeometry(0.14, 2.4, 0.14)), mats.post); p.position.set(s, 1.2, 0); g.add(p); }
+  g.position.set((l - 1) * LANE, 0, z);
+  addObs({mesh: g, x: (l - 1) * LANE, hw: 0.95, z0: z - 0.2, z1: z + 0.2, y0: 1.18, y1: 2.4});
+}
+function block(l, z) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(geo('bk', () => new THREE.BoxGeometry(1.9, 2.3, 0.5)), [mats.post, mats.post, mats.post, mats.post, mats.hazard, mats.hazard]); b.position.y = 1.15; g.add(b);
+  g.position.set((l - 1) * LANE, 0, z);
+  addObs({mesh: g, x: (l - 1) * LANE, hw: 0.95, z0: z - 0.25, z1: z + 0.25, y0: 0, y1: 2.3, solid: true});
+}
+const coinGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.08, 18); coinGeo.rotateX(Math.PI / 2);
+function coin(x, y, z) {
+  const m = new THREE.Mesh(coinGeo, mats.coin); m.position.set(x, y, z); scene.add(m);
+  coins.push({m, got: false, mag: false});
+}
+const ITEMS = {
+  magnet: {label: '磁铁', color: '#e8343f', draw(g) { g.strokeStyle = '#fff'; g.lineWidth = 14; g.beginPath(); g.arc(64, 58, 26, Math.PI, 0, true); g.stroke(); g.fillStyle = '#ddd'; g.fillRect(31, 54, 14, 26); g.fillRect(83, 54, 14, 26); }},
+  boots: {label: '弹跳鞋', color: '#21a67a', draw(g) { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(34, 40); g.lineTo(58, 40); g.lineTo(62, 66); g.lineTo(96, 74); g.lineTo(96, 88); g.lineTo(32, 88); g.closePath(); g.fill(); g.fillStyle = '#ffd23f'; g.fillRect(30, 90, 68, 8); }},
+  double: {label: '双倍', color: '#7b4de0', draw(g) { g.fillStyle = '#fff'; g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('×2', 64, 68); }}
+};
+for (const k in ITEMS) {
+  const it = ITEMS[k];
+  it.tex = cvs(128, 128, (g) => { g.fillStyle = it.color; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); it.draw(g); });
+  it.url = it.tex.image.toDataURL();
+}
+function item(kind, x, z) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: ITEMS[kind].tex}));
+  s.scale.set(1.2, 1.2, 1); s.position.set(x, 1.1, z); scene.add(s);
+  items.push({s, kind, got: false});
+}
+
+/* ---------- generator ---------- */
+let nextZ, safe, laneFree;
+const pick = a => a[(Math.random() * a.length) | 0];
+function genReset() { nextZ = P.z - 70; safe = 1; laneFree = [Infinity, Infinity, Infinity]; }
+function spawnRow(z) {
+  const avail = [0, 1, 2].filter(l => laneFree[l] > z + 1);
+  // lanes reachable from current safe lane without crossing a blocked lane
+  const reach = [safe];
+  for (let l = safe - 1; l >= 0 && avail.includes(l); l--) reach.push(l);
+  for (let l = safe + 1; l <= 2 && avail.includes(l); l++) reach.push(l);
+  if (Math.random() < 0.45) safe = pick(reach);
+  const diff = Math.min(1, run.t / 90);
+  for (const l of avail) {
+    if (l === safe) continue;
+    const r = Math.random();
+    if (r < 0.5) {
+      const len = pick([10, 14, 18, 22]);
+      const ramp = Math.random() < 0.35;
+      trainAt(l, z, len, ramp);
+      laneFree[l] = z - len - 3;
+      if (ramp) for (let cz = z - 1; cz > z - len; cz -= 2) coin((l - 1) * LANE, TOP + 0.9, cz);
+    } else if (r < 0.65) { hurdle(l, z); laneFree[l] = z - 3; }
+    else if (r < 0.8) { overhead(l, z); laneFree[l] = z - 3; }
+    else if (r < 0.92 + diff * .05) { block(l, z); laneFree[l] = z - 3; }
+  }
+  // safe lane content
+  const x = (safe - 1) * LANE;
+  const r = Math.random();
+  if (r < 0.18 + diff * .1) {
+    hurdle(safe, z); laneFree[safe] = z - 3;
+    for (let i = -4; i <= 4; i++) coin(x, 0.9 + 1.4 * (1 - (i / 4.5) ** 2), z - i * 1.3);
+  } else if (r < 0.32 + diff * .14) {
+    overhead(safe, z); laneFree[safe] = z - 3;
+    for (let cz = z + 4; cz > z - 6; cz -= 2) coin(x, 0.6, cz);
+  } else if (r < 0.8) {
+    for (let cz = z + 4; cz > z - 10; cz -= 2) coin(x, 0.9, cz);
+  }
+  if (Math.random() < 0.07) item(pick(Object.keys(ITEMS)), x, z + 9);
+}
+
+/* ---------- game state ---------- */
+const P = {x: 0, y: 0, z: 0, vy: 0, lane: 1, prevLane: 1, roll: 0, grounded: true, stumble: 0};
+const run = {t: 0, speed: 0, score: 0, coins: 0, chase: 0, pups: {}};
+let state = 'menu', caughtT = 0, chOff = 3, dbg = null;
+
+function clearWorld() {
+  for (const o of obs) scene.remove(o.mesh);
+  for (const c of coins) scene.remove(c.m);
+  for (const i of items) scene.remove(i.s);
+  obs = []; coins = []; items = [];
+}
+function resetGame() {
+  clearWorld();
+  Object.assign(P, {x: 0, y: 0, z: P.z, vy: 0, lane: 1, prevLane: 1, roll: 0, grounded: true, stumble: 0});
+  Object.assign(run, {t: 0, speed: 15, score: 0, coins: 0, chase: 3.5, pups: {}});
+  chOff = 2.6;
+  genReset();
+  $('pups').innerHTML = '';
+}
+function setOv(id) { for (const o of ['menu', 'pause', 'over']) $(o).classList.toggle('on', o === id); }
+function start() {
+  audioInit();
+  resetGame(); dbg = null; state = 'run'; setOv(null); $('hud').classList.add('on');
+  sfx('start');
+}
+function caught() {
+  if (state !== 'run') return;
+  state = 'caught'; caughtT = 0; run.chase = 9;
+  sfx('crash'); try { navigator.vibrate && navigator.vibrate(180); } catch(e) {}
+}
+function gameOver() {
+  state = 'over'; $('hud').classList.remove('on'); $('warn').style.display = 'none';
+  const s = Math.floor(run.score);
+  const nb = s > best;
+  if (nb) { best = s; try { localStorage.setItem('mdash-best', best); } catch(e) {} }
+  $('oScore').textContent = s; $('oCoins').textContent = run.coins; $('oBest').textContent = best;
+  $('newbest').textContent = nb ? '新纪录！' : '';
+  setOv('over');
+}
+function pause(on) {
+  if (on && state === 'run') { state = 'paused'; setOv('pause'); }
+  else if (!on && state === 'paused') { state = 'run'; setOv(null); last = performance.now(); }
+}
+
+/* ---------- input ---------- */
+function act(dir) {
+  if (state !== 'run') return;
+  if (dir === 'L' && P.lane > 0) { P.prevLane = P.lane; P.lane--; sfx('swish'); }
+  else if (dir === 'R' && P.lane < 2) { P.prevLane = P.lane; P.lane++; sfx('swish'); }
+  else if (dir === 'U' && P.grounded) { P.vy = run.pups.boots > 0 ? BOOST : JUMP; P.grounded = false; P.roll = 0; sfx('jump'); }
+  else if (dir === 'D') { P.roll = 0.62; if (!P.grounded) P.vy = -20; sfx('roll'); }
+}
+addEventListener('keydown', e => {
+  const k = e.key;
+  const m = {ArrowLeft: 'L', a: 'L', A: 'L', ArrowRight: 'R', d: 'R', D: 'R', ArrowUp: 'U', w: 'U', W: 'U', ' ': 'U', ArrowDown: 'D', s: 'D', S: 'D'}[k];
+  if (m) { e.preventDefault(); if (state === 'menu' && k === ' ') return start(); act(m); }
+  if (k === 'p' || k === 'P' || k === 'Escape') pause(state === 'run');
+  if (k === 'Enter' && (state === 'menu' || state === 'over')) start();
+});
+let tch = null;
+addEventListener('touchstart', e => { const t = e.changedTouches[0]; tch = {x: t.clientX, y: t.clientY, used: false}; }, {passive: true});
+addEventListener('touchmove', e => {
+  if (state === 'run') e.preventDefault();
+  if (!tch || tch.used) return;
+  const t = e.changedTouches[0], dx = t.clientX - tch.x, dy = t.clientY - tch.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 26) {
+    tch.used = true;
+    act(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'L' : 'R') : (dy < 0 ? 'U' : 'D'));
+  }
+}, {passive: false});
+addEventListener('touchend', () => { tch = null; }, {passive: true});
+// mouse drag swipe for desktop testing
+let md = null;
+renderer.domElement.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') md = {x: e.clientX, y: e.clientY}; });
+addEventListener('pointerup', e => {
+  if (!md || e.pointerType !== 'mouse') return;
+  const dx = e.clientX - md.x, dy = e.clientY - md.y; md = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 26) act(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'L' : 'R') : (dy < 0 ? 'U' : 'D'));
+});
+$('startB').onclick = start;
+$('againB').onclick = start;
+$('homeB').onclick = () => { state = 'menu'; clearWorld(); setOv('menu'); };
+$('quitB').onclick = () => { state = 'menu'; clearWorld(); $('hud').classList.remove('on'); $('warn').style.display = 'none'; setOv('menu'); };
+$('pauseB').onclick = () => pause(true);
+$('resumeB').onclick = () => pause(false);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+
+/* ---------- audio ---------- */
+let ac = null, muted = false;
+try { muted = localStorage.getItem('mdash-mute') === '1'; } catch(e) {}
+$('muteB').style.opacity = muted ? .45 : 1;
+$('muteB').onclick = () => { muted = !muted; $('muteB').style.opacity = muted ? .45 : 1; try { localStorage.setItem('mdash-mute', muted ? '1' : '0'); } catch(e) {} };
+function audioInit() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch(e) { ac = null; } }
+function tone(f0, f1, dur, type, vol, delay = 0) {
+  const t = ac.currentTime + delay;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+}
+function sfx(k) {
+  if (!ac || muted) return;
+  try {
+    if (k === 'coin') { tone(1320, 1760, .08, 'square', .05); tone(1760, 2100, .1, 'square', .04, .06); }
+    else if (k === 'jump') tone(300, 700, .18, 'triangle', .12);
+    else if (k === 'roll') tone(500, 160, .18, 'triangle', .1);
+    else if (k === 'swish') tone(700, 420, .08, 'sine', .07);
+    else if (k === 'bump') { tone(160, 60, .25, 'sawtooth', .14); }
+    else if (k === 'crash') { tone(220, 40, .5, 'sawtooth', .18); tone(110, 30, .6, 'square', .1, .05); }
+    else if (k === 'power') { tone(520, 1040, .15, 'square', .06); tone(780, 1560, .2, 'square', .05, .12); }
+    else if (k === 'start') { tone(440, 440, .1, 'square', .05); tone(660, 660, .12, 'square', .05, .1); tone(880, 880, .16, 'square', .05, .2); }
+  } catch(e) {}
+}
+
+/* ---------- HUD ---------- */
+let hudCache = '';
+function hud() {
+  const s = Math.floor(run.score), m = run.pups.double > 0 ? '×2' : '';
+  const pu = Object.entries(run.pups).filter(([, v]) => v > 0);
+  const key = s + '|' + run.coins + '|' + m + '|' + pu.map(([k, v]) => k + Math.ceil(v * 4)).join();
+  if (key === hudCache) return; hudCache = key;
+  $('score').textContent = s;
+  $('best').textContent = '最高 ' + Math.max(best, s);
+  $('coinN').textContent = run.coins;
+  $('mult').textContent = m;
+  $('pups').innerHTML = pu.map(([k, v]) => `<div class="pu"><i style="background-image:url(${ITEMS[k].url})"></i>${ITEMS[k].label}<b><s style="width:${Math.min(100, v * 10)}%"></s></b></div>`).join('');
+}
+
+/* ---------- update ---------- */
+function update(dt) {
+  if (state === 'run') {
+    run.t += dt;
+    run.speed = Math.min(34, 15 + run.t * 0.22);
+    const sp = run.speed * (P.stumble > 0 ? 0.75 : 1);
+    for (const k in run.pups) run.pups[k] -= dt;
+    if (run.chase > 0) run.chase -= dt;
+    if (P.stumble > 0) P.stumble -= dt;
+    const ox = P.x, oy = P.y, oz = P.z;
+    const tx = (P.lane - 1) * LANE, d = tx - P.x, ls = 15 * dt;
+    P.x += Math.max(-ls, Math.min(ls, d));
+    P.vy -= G * dt; P.y += P.vy * dt;
+    P.z -= sp * dt;
+    if (P.roll > 0) P.roll -= dt;
+    run.score += sp * dt * 0.5 * (run.pups.double > 0 ? 2 : 1);
+
+    // ground height
+    let gnd = 0;
+    for (const o of obs) {
+      if (o.solid && Math.abs(P.x - o.x) < o.hw + 0.2 && P.z < o.z1 + 0.35 && P.z > o.z0 - 0.35 && oy >= o.y1 - 0.9) gnd = Math.max(gnd, o.y1);
+      if (o.ramp && Math.abs(P.x - o.x) < 0.9 && P.z < o.ramp.z1 && P.z >= o.ramp.z0) {
+        const h = TOP * (o.ramp.z1 - P.z) / RL;
+        if (oy <= h + 0.7) gnd = Math.max(gnd, h);
+      }
+    }
+    if (P.y <= gnd) { P.y = gnd; P.vy = 0; P.grounded = true; }
+    else if (P.y > gnd + 0.05) P.grounded = false;
+
+    // collisions
+    const h = P.roll > 0 ? 0.85 : 1.7;
+    for (const o of obs) {
+      if (o.hit) continue;
+      if (Math.abs(P.x - o.x) >= 0.34 + o.hw) continue;
+      if (!(P.z - 0.3 < o.z1 && P.z + 0.3 > o.z0)) continue;
+      if (!(P.y + h > o.y0 && P.y < o.y1 - 0.06)) continue;
+      const wasZ = oz - 0.3 < o.z1 && oz + 0.3 > o.z0;
+      const wasX = Math.abs(ox - o.x) < 0.34 + o.hw;
+      if (!wasZ) { o.hit = true; dbg = {why: 'front', o: {x: o.x, z0: o.z0, z1: o.z1, y0: o.y0, y1: o.y1}, P: {x: P.x, y: P.y, z: P.z, oy, roll: P.roll}}; caught(); break; }
+      if (!wasX) { // side bump: bounce back
+        P.x = ox; P.lane = P.prevLane; stumble(); break;
+      }
+      o.hit = true; stumble();
+    }
+
+    // coins
+    const py = P.y + 0.9;
+    for (const c of coins) {
+      if (c.got) continue;
+      const m = c.m;
+      if (run.pups.magnet > 0 && !c.mag && m.position.z > P.z - 16 && m.position.z < P.z + 1) c.mag = true;
+      if (c.mag) {
+        const k = Math.min(1, dt * 14);
+        m.position.x += (P.x - m.position.x) * k; m.position.y += (py - m.position.y) * k; m.position.z += (P.z - m.position.z) * k;
+      }
+      if (Math.abs(m.position.z - P.z) < 0.8 && Math.abs(m.position.x - P.x) < 0.85 && Math.abs(m.position.y - py) < (P.roll > 0 ? 0.9 : 1.25)) {
+        c.got = true; scene.remove(m); run.coins++; run.score += 10 * (run.pups.double > 0 ? 2 : 1); sfx('coin');
+      }
+    }
+    for (const it of items) {
+      if (it.got) continue;
+      const s = it.s.position;
+      if (Math.abs(s.z - P.z) < 0.9 && Math.abs(s.x - P.x) < 0.9 && Math.abs(s.y - py) < 1.3) {
+        it.got = true; scene.remove(it.s); run.pups[it.kind] = 10; sfx('power');
+      }
+    }
+
+    // spawn & cleanup
+    while (nextZ > P.z - 150) { spawnRow(nextZ); nextZ -= Math.max(16, run.speed * 1.05) + Math.random() * 8; }
+    const cut = P.z + 14;
+    obs = obs.filter(o => { if (o.z0 > cut) { scene.remove(o.mesh); return false; } return true; });
+    coins = coins.filter(c => { if (c.got) return false; if (c.m.position.z > cut) { scene.remove(c.m); return false; } return true; });
+    items = items.filter(i => { if (i.got) return false; if (i.s.position.z > cut) { scene.remove(i.s); return false; } return true; });
+    hud();
+    $('warn').style.display = run.chase > 0 && run.t > 4 ? 'block' : 'none';
+  } else if (state === 'menu') {
+    P.z -= 7 * dt; P.x += (0 - P.x) * dt * 3; P.y = 0; P.roll = 0; P.grounded = true;
+  } else if (state === 'caught') {
+    caughtT += dt;
+    P.y = Math.max(0, P.y - 6 * dt);
+    if (caughtT > 1.3) gameOver();
+  }
+
+  // coin spin
+  for (const c of coins) c.m.rotation.y += dt * 4;
+  for (const it of items) it.s.position.y = 1.1 + Math.sin(performance.now() / 250) * 0.15;
+
+  // player visuals
+  const running = state === 'run' || state === 'menu';
+  player.root.position.set(P.x, P.y, P.z);
+  const lean = ((P.lane - 1) * LANE - P.x) * -0.12;
+  player.root.rotation.z = state === 'run' ? lean : 0;
+  if (running) animChar(player, dt, (state === 'menu' ? 9 : run.speed * 0.75), !P.grounded, P.roll > 0);
+  else if (state === 'caught') animChar(player, dt * 0.2, 6, false, false);
+  player.root.visible = state !== 'paused' || true;
+  player.head.material.rotation = P.stumble > 0 ? Math.sin(P.stumble * 30) * 0.2 : 0;
+  let sg = P.y; // shadow on support
+  player.shadow.position.set(P.x, 0.03 + (P.grounded ? P.y : sg > TOP - .1 ? TOP : 0), P.z);
+  if (!P.grounded) { player.shadow.position.y = 0.03; for (const o of obs) if (o.solid && Math.abs(P.x - o.x) < o.hw && P.z < o.z1 && P.z > o.z0 && P.y >= o.y1 - .1) player.shadow.position.y = o.y1 + 0.03; }
+
+  // chaser
+  const tgt = state === 'caught' || state === 'over' ? 0.9 : state === 'menu' ? 3.2 : (run.chase > 0 ? 3.2 : 18);
+  chOff += (tgt - chOff) * Math.min(1, dt * (state === 'caught' ? 4 : 1.6));
+  const near = state === 'caught' || state === 'over';
+  const cxT = near ? P.x : P.x + (P.x > 0.5 ? -1 : 1) * 1.05;
+  chaser.root.position.x += (cxT - chaser.root.position.x) * Math.min(1, dt * 4);
+  chaser.root.position.y += (Math.max(0, P.y - 0.3) - chaser.root.position.y) * Math.min(1, dt * 5);
+  chaser.root.position.z = P.z + chOff;
+  chaser.root.visible = chOff < 12;
+  chaser.shadow.visible = chaser.root.visible;
+  chaser.shadow.position.set(chaser.root.position.x, 0.03 + chaser.root.position.y, chaser.root.position.z);
+  if (state !== 'over') animChar(chaser, dt, state === 'caught' ? 10 : (state === 'menu' ? 9 : run.speed * 0.75), false, false);
+  if (state === 'caught') chaser.armL.rotation.x = chaser.armR.rotation.x = -1.6;
+
+  // world followers
+  for (const t of tracks) t.position.z = P.z - 100;
+  ground.position.z = P.z - 100;
+  trackTex.offset.y = ((-(P.z - 100) / 2) % 1 + 1) % 1;
+  groundTex.offset.y = (((-(P.z - 100)) * 50 / L) % 1 + 1) % 1;
+  for (const p of poles) if (p.position.z > P.z + 12) p.position.z -= poles.length * 18;
+  for (const b of blds) if (b.position.z - b.scale.z / 2 > P.z + 20) { if (sideEnd[b.userData.side] > P.z - 40) sideEnd[b.userData.side] = P.z - 160; placeB(b); }
+
+  // camera
+  const portrait = innerHeight > innerWidth;
+  const back = portrait ? 8.6 : 6.8, up = portrait ? 5.6 : 4.6;
+  const cx = P.x * 0.65, cy = up + P.y * 0.75, cz = P.z + back + (state === 'caught' || state === 'over' ? 1.2 : 0);
+  const k = Math.min(1, dt * 8);
+  camera.position.x += (cx - camera.position.x) * k;
+  camera.position.y += (cy - camera.position.y) * Math.min(1, dt * 5);
+  camera.position.z = cz;
+  camera.lookAt(P.x * 0.5, camera.position.y - up + 1.6, P.z - 9);
+}
+function stumble() {
+  sfx('bump'); P.stumble = 0.5;
+  try { navigator.vibrate && navigator.vibrate(60); } catch(e) {}
+  if (run.chase > 0 && run.t > 4) { caught(); return; }
+  run.chase = 6;
+}
+
+/* ---------- loop ---------- */
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w < h ? 72 : 58;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+// place sideEnd so buildings start near
+for (const b of blds) b.position.z += 0;
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (state !== 'paused') update(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__game = {get state() { return state; }, get obs() { return obs; }, get dbg() { return dbg; }, P, run, act, start};
+}
+</script>
+</body>
+</html>
