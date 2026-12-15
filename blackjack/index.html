@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>21点教学牌桌</title>
-<meta name="claude:search" content="一张可以真实游玩的21点（Blackjack）教学牌桌：按赌场正规流程下注、发牌、保险与偷看底牌、要牌停牌加倍分牌投降、庄家补牌、结算赔付。荷官逐步解说每一步，并附基本策略提示、筹码面值与赔率说明、术语和手势表。绿色台呢牌桌风格，6副牌牌靴。">
+<meta name="claude:search" content="一张可以真实游玩的21点（Blackjack）教学牌桌：按赌场正规流程下注、发牌、保险与偷看底牌、要牌停牌加倍分牌投降、庄家补牌、结算赔付。可切换 3赔2 / 6赔5 和庄家软17规则，含 EZ Bust 与 King's Bounty 两种边注，并用计算器讲清“几赔几”。荷官逐步解说，附基本策略提示、术语和手势表。绿色台呢牌桌风格。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#14181a,#eef0ec);--mute:light-dark(#5a6260,#a3aaa6);--line:light-dark(#e3e6e3,#26302b);--card2:light-dark(#f4f6f4,#17201c);--felt:#0d5c3c;--felt2:#0a4a30;--rail:#3a2416;--cream:#f7f1e3;--red:#c8102e;--gold:#e9c46a}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#14181a,#eef0ec);--mute:light-dark(#5a6260,#a3aaa6);--line:light-dark(#e3e6e3,#26302b);--card2:light-dark(#f4f6f4,#17201c);--felt:#0d5c3c;--felt2:#0a4a30;--rail:#3a2416;--cream:#f7f1e3;--red:#c8102e;--gold:#e9c46a;--crown:#f0a43a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -23,7 +23,6 @@ p{margin:0 0 10px}
 .lead{color:var(--mute);max-width:68ch;margin-bottom:22px}
 .scroll{overflow-x:auto}
 
-/* ---------- top / table ---------- */
 .top{background:var(--felt2);color:var(--cream);padding-top:18px;padding-bottom:28px}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
 .head h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}
@@ -64,19 +63,24 @@ p{margin:0 0 10px}
 .hand.on{border-color:var(--gold);background:rgba(233,196,106,.1)}
 .res{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:6px;background:var(--cream);color:var(--felt2)}
 .res.win{background:var(--gold);color:#3a2416}.res.lose{background:#2a1a12;color:#f3d9cf}
-.spot{width:clamp(96px,18vw,130px);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(247,241,227,.7);display:grid;place-items:center;margin:0 auto;color:#cfe3d6;font-size:13px;position:relative}
+.spot{width:clamp(96px,18vw,130px);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(247,241,227,.7);display:grid;place-items:center;margin:0 auto;color:#cfe3d6;font-size:13px;position:relative;background:transparent;padding:6px;line-height:1.3;font-weight:600}
+.spot.sm{width:clamp(78px,13vw,100px);font-size:12px}
+.spot.ez{border:3px solid #fffdf7;background:rgba(255,253,247,.1)}
+.spot.crown{border:3px solid var(--crown);background:rgba(240,164,58,.16)}
+.spot.sel{box-shadow:0 0 0 4px var(--gold);border-style:solid}
+.spot.off{opacity:.55}
+.betrow{display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,28px);flex-wrap:wrap}
+.sides{display:flex;justify-content:center;gap:clamp(10px,4vw,40px);flex-wrap:wrap;margin-top:10px}
+.sides>div{text-align:center;font-size:13px;color:#cfe3d6}
 .stack{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px}
 .pile{position:relative;width:38px;height:var(--h,10px)}
-.chip{--c:#c8102e;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px Oswald,sans-serif;background:radial-gradient(circle,var(--c) 0 55%,#fff 56% 60%,var(--c) 61% 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.0),0 2px 0 rgba(0,0,0,.35);position:relative}
+.chip{--c:#c8102e;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px Oswald,sans-serif;background:radial-gradient(circle,var(--c) 0 55%,#fff 56% 60%,var(--c) 61% 100%);box-shadow:0 2px 0 rgba(0,0,0,.35);position:relative}
 .chip::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(transparent 0 22deg,rgba(255,255,255,.9) 22deg 30deg,transparent 30deg 45deg);-webkit-mask:radial-gradient(circle,transparent 0 63%,#000 64%);mask:radial-gradient(circle,transparent 0 63%,#000 64%)}
 .pile .chip{position:absolute;left:0;height:12px;border-radius:50%/50%;font-size:0;background:var(--c);box-shadow:0 1px 0 rgba(0,0,0,.4),inset 0 -2px 0 rgba(0,0,0,.25)}
 .pile .chip::before{display:none}
 .amt{font:600 14px Oswald,sans-serif;color:var(--cream);background:rgba(0,0,0,.35);padding:2px 8px;border-radius:99px}
-
-.dealerbox{display:flex;justify-content:center;gap:10px;align-items:flex-start}
 .ins{position:absolute;left:clamp(10px,3vw,30px);top:14px;font-size:12px;color:#cfe3d6;text-align:center;width:80px}
 
-/* narration + controls */
 .narr{margin:14px auto 0;max-width:820px;background:var(--cream);color:#1d2a22;border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
 .narr b{flex:none;background:var(--felt2);color:var(--cream);font-size:13px;border-radius:6px;padding:2px 8px;margin-top:2px}
 .narr p{margin:0}
@@ -95,8 +99,13 @@ button.chipb .chip{width:58px;height:58px;font-size:15px}
 .bankrow b{font:700 20px Oswald,sans-serif;color:var(--cream);margin-left:6px}
 label.tog{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#cfe3d6;cursor:pointer;min-height:44px}
 label.tog input{width:20px;height:20px;accent-color:var(--gold)}
+.rules{margin:14px auto 0;max-width:900px;border-top:1px solid rgba(247,241,227,.18);padding-top:14px;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;font-size:14px;color:#cfe3d6}
+.rules>span{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid rgba(247,241,227,.5);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--cream);min-height:40px;padding:6px 12px;font-size:14px}
+.seg button.on{background:var(--cream);color:var(--felt2);font-weight:800}
+.rules .note{flex-basis:100%;text-align:center;font-size:13px;color:#a9c7b5}
 
-/* lower */
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
 .log{margin:0;padding:0;list-style:none;border-left:3px solid var(--felt);max-height:420px;overflow:auto}
 .log li{padding:8px 0 8px 16px;border-bottom:1px solid var(--line);font-size:15px}
@@ -112,11 +121,32 @@ label.tog input{width:20px;height:20px;accent-color:var(--gold)}
 .hist i{flex:1;background:var(--felt);border-radius:3px 3px 0 0;min-height:2px}
 .hist i.neg{background:var(--red)}
 
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;counter-reset:f}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
 .flow div{background:var(--card2);border-radius:14px;padding:16px;border-top:5px solid var(--felt)}
 .flow div:nth-child(3){border-top-color:var(--gold)}
 .flow div:nth-child(6){border-top-color:var(--red)}
 .flow p{font-size:15px;margin:0}
+
+.oddshero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;align-items:start}
+.formula{background:var(--felt2);color:var(--cream);border-radius:16px;padding:20px 22px}
+.formula .big{font:700 clamp(34px,6vw,54px)/1.05 Oswald,"Noto Sans SC",sans-serif;margin:4px 0 10px}
+.formula .big em{font-style:normal;color:var(--gold)}
+.formula p{color:#d6e7dc;font-size:15px}
+.calc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:16px}
+.calc input{font:700 20px Oswald,sans-serif;width:7em;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.calc input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.calc .pre{display:flex;gap:6px;flex-wrap:wrap}
+.calc .pre button{background:var(--bg);border:1.5px solid var(--line);color:var(--ink);min-height:40px;padding:6px 12px}
+.orow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.orow b{font:700 20px Oswald,"Noto Sans SC",sans-serif}
+.orow .bar{grid-column:2;display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--card2)}
+.orow .bar i{background:var(--mute);opacity:.45}.orow .bar u{background:var(--felt)}
+.orow small{grid-column:2;color:var(--mute);font-size:14px}
+.orow .got{grid-row:1/3;grid-column:3;text-align:right;font:700 18px Oswald,sans-serif}
+.orow .got span{display:block;font:400 13px "Noto Sans SC",sans-serif;color:var(--mute)}
+.callout{background:var(--card2);border-radius:14px;padding:14px 18px;margin-top:16px;font-size:15px}
+.callout b{color:var(--red)}
+
 .pay{display:grid;gap:10px;max-width:760px}
 .pay div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
 .pay i{display:block;height:22px;border-radius:5px;background:var(--felt)}
@@ -127,11 +157,18 @@ label.tog input{width:20px;height:20px;accent-color:var(--gold)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}
-td:first-child{font-weight:800;white-space:nowrap}
+td:first-child{font-weight:800}
 .val{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px}
 .val figure{margin:0;display:flex;align-items:center;gap:10px;background:var(--card2);padding:10px 14px;border-radius:12px;--cw:44px}
 .val figcaption{font-size:15px}
 .val .card{box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.sidebet{border-radius:16px;padding:18px 20px;background:var(--card2)}
+.sidebet .badge{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;font:700 13px/1.1 Oswald,sans-serif;text-align:center;margin-bottom:10px}
+.sidebet ul{margin:0 0 10px;padding-left:1.2em}
+.sidebet li{margin-bottom:4px}
+.kbt td:last-child{font:700 16px Oswald,sans-serif;white-space:nowrap;text-align:right}
+.kbt .cards{justify-content:flex-start;min-height:0;--cw:34px}
+.kbt .card .pip{font-size:15px}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}.shoe,.ins{transform:scale(.85);transform-origin:top}.table{padding-top:70px}}
 @media(prefers-reduced-motion:reduce){.card.deal{animation:none}}
@@ -144,7 +181,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 <div class="wrap">
   <div class="head">
     <h1>21点教学牌桌</h1>
-    <p>6副牌 · 庄家软17停牌 · Blackjack 3赔2 · 限注 $10–$1000</p>
+    <p id="sub">6副牌 · 限注 $10–$1000</p>
   </div>
   <ol class="steps" id="steps"></ol>
 
@@ -159,10 +196,11 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     <svg class="arc" viewBox="0 0 600 110" aria-hidden="true">
       <path id="a1" d="M30,18 Q300,92 570,18" fill="none"/>
       <path id="a2" d="M80,44 Q300,110 520,44" fill="none"/>
-      <text><textPath href="#a1" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2</textPath></text>
-      <text class="s"><textPath href="#a2" startOffset="50%" text-anchor="middle">庄家16点及以下必须要牌，17点停牌 · 保险 2赔1</textPath></text>
+      <text><textPath id="arc1" href="#a1" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2</textPath></text>
+      <text class="s"><textPath id="arc2" href="#a2" startOffset="50%" text-anchor="middle">庄家16点及以下必须要牌 · 保险 2赔1</textPath></text>
     </svg>
     <div class="zone" id="hands"></div>
+    <div class="sides" id="sides"></div>
   </div>
 
   <div class="narr"><b>荷官</b><p id="narr"></p></div>
@@ -173,6 +211,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     <span>桌上筹码<b id="onbet"></b></span>
     <label class="tog"><input type="checkbox" id="autohint">每步显示基本策略提示</label>
   </div>
+  <div class="rules" id="rules"></div>
 </div>
 </header>
 
@@ -185,25 +224,79 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
   </div>
   <div>
     <h2>你的战绩</h2>
-    <p class="lead">余额保存在这台设备的浏览器里。下面每根柱子是一局的输赢。</p>
+    <p class="lead">余额保存在这台设备的浏览器里。下面每根柱子是一局的输赢（含边注）。</p>
     <div class="kpis" id="kpis"></div>
     <div class="hist" id="hist"></div>
-    <p style="margin-top:12px"><button id="reset" class="resetb" style="background:var(--card2);color:var(--ink)">重置为 $1000 重新开始</button></p>
+    <p style="margin-top:12px"><button id="reset" style="background:var(--card2);color:var(--ink)">重置为 $1000 重新开始</button></p>
+  </div>
+</div>
+</section>
+
+<section class="band" id="odds" style="background:var(--card2)">
+<div class="wrap">
+  <h2>“几赔几”是什么意思</h2>
+  <p class="lead">桌上印的 3 to 2、6 to 5、2 to 1、1000 to 1 都是同一种说法。看懂这一个公式，所有赔率都会算。</p>
+  <div class="oddshero">
+    <div class="formula">
+      <div>“X 赔 Y”（X to Y）</div>
+      <div class="big">押 <em>Y</em> 块，赢 <em>X</em> 块</div>
+      <p>前面的数是你<b>赢</b>的，后面的数是你<b>押</b>的。赢了以后，押下去的本金也原样还给你，所以拿回来的是“本金 + 赢的”。</p>
+      <p style="margin:0">例：3赔2，押 $2 赢 $3，桌上拿回 $5。押 $20 就是 10 个“$2”，赢 10 个“$3”＝ $30，拿回 $50。</p>
+    </div>
+    <div>
+      <div class="calc">
+        <label for="oddsamt">假如我押</label>
+        <input id="oddsamt" type="number" min="1" step="1" value="25" inputmode="decimal">
+        <span class="pre"><button data-v="10">$10</button><button data-v="25">$25</button><button data-v="100">$100</button></span>
+      </div>
+      <div id="oddsrows"></div>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:8px">
+    <div class="callout"><b>“to” 和 “for” 不一样。</b>桌面上写 “X to 1”：本金另外还你。少数游戏写 “X for 1”：本金已经算在 X 里面，所以 “2 for 1” 其实只是 1赔1。看到 for 要多留个心眼。</div>
+    <div class="callout"><b>赔得多不等于划算。</b>6副牌里前两张拿到一对黑桃K约 3200 次才有 1 次，却只赔 200；再加上庄家 Blackjack 约 7 万次才 1 次，只赔 1000。赔率永远低于真实概率，这就是赌场的利润。</div>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>一局的正规流程</h2>
+  <p class="lead">目标只有一个：手牌点数比庄家更接近21点，但不能超过21点。你只和庄家比，不和同桌其他玩家比。</p>
+  <div class="flow">
+    <div><h3>① 下注</h3><p>发牌前把筹码放进下注区。主注必须在最低与最高限注之间；想押皇冠边注（King's Bounty）也在这时放。发牌后不能再动。</p></div>
+    <div><h3>② 发牌</h3><p>荷官从牌靴按顺时针发：玩家一张明牌 → 庄家一张明牌 → 玩家第二张明牌 → 庄家一张暗牌（底牌）。</p></div>
+    <div><h3>③ 保险、偷看、EZ Bust</h3><p>庄家明牌是 A 先问保险；明牌 A 或10点牌时偷看底牌。明牌 2–6 时，有 EZ Bust 的桌子会让你押“庄家爆牌”。</p></div>
+    <div><h3>④ 玩家行动</h3><p>依次决定：要牌、停牌、加倍、分牌或投降。超过21点叫“爆牌”，立即输掉，哪怕之后庄家也爆。</p></div>
+    <div><h3>⑤ 庄家行动</h3><p>庄家没有选择权：翻开底牌，16点及以下必须要牌，17点及以上停牌。软17要不要牌看桌面印字（HIT SOFT 17 就是要）。</p></div>
+    <div><h3>⑥ 结算</h3><p>主注：赢了 1赔1，平局退本金，输了收走；Blackjack 按桌面写的 3赔2 或 6赔5。边注各自按赔率表单独结算。</p></div>
   </div>
 </div>
 </section>
 
 <section class="band" style="background:var(--card2)">
 <div class="wrap">
-  <h2>一局的正规流程</h2>
-  <p class="lead">目标只有一个：手牌点数比庄家更接近21点，但不能超过21点。你只和庄家比，不和同桌其他玩家比。</p>
-  <div class="flow">
-    <div><h3>① 下注</h3><p>发牌前把筹码放进自己面前的下注圈。必须在桌面最低与最高限注之间。发牌后不能再动注码。</p></div>
-    <div><h3>② 发牌</h3><p>荷官从牌靴按顺时针发：玩家一张明牌 → 庄家一张明牌 → 玩家第二张明牌 → 庄家一张暗牌（底牌）。</p></div>
-    <div><h3>③ 保险与偷看</h3><p>庄家明牌是 A 时先问保险。明牌是 A 或10点牌时，庄家偷看底牌：若是 Blackjack 立刻翻开结算，玩家不用再行动。</p></div>
-    <div><h3>④ 玩家行动</h3><p>依次决定：要牌、停牌、加倍、分牌或投降。超过21点叫“爆牌”，立即输掉，哪怕之后庄家也爆。</p></div>
-    <div><h3>⑤ 庄家行动</h3><p>庄家没有选择权：翻开底牌，16点及以下必须要牌，17点及以上必须停牌（本桌软17也停）。</p></div>
-    <div><h3>⑥ 结算</h3><p>比点数：赢了 1赔1，平局退回本金，输了收走筹码。Blackjack 赔 3赔2。收牌进弃牌架，开始下一局。</p></div>
+  <h2>两种边注</h2>
+  <p class="lead">主注区两边的圆圈都是可选的额外下注，和主注分开结算。它们的庄家优势都远高于主注，学会了规则，也知道为什么不推荐押。</p>
+  <div class="cols">
+    <div class="sidebet" style="background:var(--bg)">
+      <span class="badge" style="border:3px solid #9aa39e;color:var(--ink)">EZ<br>BUST</span>
+      <h3>EZ Bust：赌庄家爆牌，1赔1</h3>
+      <ul>
+        <li>只有发完牌、庄家明牌是 <b>2–6</b> 时才能押，金额不超过你的主注。</li>
+        <li>庄家补牌后爆了就赢 1赔1；没爆就输。</li>
+        <li>和你自己的牌无关：你自己爆了、主注输了，庄家爆牌时这个边注照样赢。</li>
+        <li>如果庄家根本没补牌（比如你已经全部爆牌，或者你拿了 Blackjack），一般退回本金。</li>
+      </ul>
+      <p style="color:var(--mute);font-size:14px;margin:0">庄家明牌 2–6 时爆牌机会大约 35%–42%，赢的次数少于一半却只赔 1赔1，长期必亏。真实牌桌每次分牌还能再押一份，本页简化为每局一份。</p>
+    </div>
+    <div class="sidebet" style="background:var(--bg)">
+      <span class="badge" style="border:3px solid var(--crown);background:rgba(240,164,58,.15);color:var(--ink)">♚</span>
+      <h3>King's Bounty（皇冠）：赌你前两张是20点</h3>
+      <p style="font-size:15px">发牌前押。你的<b>前两张都是10点牌</b>（10、J、Q、K）就赢，牌越“贵”赔得越多，只按最高一档赔。A+9 也是20点，但不算。</p>
+      <div class="scroll"><table class="kbt"><tbody id="kbt"></tbody></table></div>
+      <p style="color:var(--mute);font-size:13px;margin:8px 0 0">照片里能看清 1000、200、25、4 这几档；50、9、6 三档的条件参照其他赌场公布的同款赔率表补全，以你桌上印的为准。</p>
+    </div>
   </div>
 </div>
 </section>
@@ -212,18 +305,17 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 <div class="wrap cols">
   <div>
     <h2>点数怎么算</h2>
-    <p class="lead">花色不重要，只看点数。</p>
+    <p class="lead">花色不重要，只看点数（皇冠边注除外）。</p>
     <div class="val" id="valfig"></div>
     <p><b>软牌（Soft）</b>：含有一张按11点算的 A，例如 A+6 = 软17。再要一张牌也不会爆，因为 A 可以改回 1 点。</p>
     <p><b>硬牌（Hard）</b>：没有 A，或 A 只能算 1 点，例如 10+6 = 硬16。</p>
     <p><b>Blackjack</b>：前两张就是 A + 10点牌，正好21点。它比任何其他21点都大，分牌后得到的 A+10 只算普通21点。</p>
   </div>
   <div>
-    <h2>筹码与赔率</h2>
-    <p class="lead">赌场用颜色区分面值，本桌使用最常见的配色。</p>
+    <h2>筹码与主注赔率</h2>
+    <p class="lead">筹码颜色各家赌场不完全一样，以筹码上印的面额为准。本页用最常见的配色。</p>
     <div class="chips" id="chipfig"></div>
     <div class="pay" id="pay"></div>
-    <p style="margin-top:14px;color:var(--mute);font-size:14px">“3赔2”指押 $2 赢 $3，加上本金共拿回 $5；“1赔1”押 $10 赢 $10，共拿回 $20。押 $15 拿 Blackjack 赢 $22.5，实体赌场一般用 $0.5 筹码或向下取整支付。</p>
   </div>
 </div>
 </section>
@@ -253,37 +345,50 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 </div>
 </section>
 
-<footer class="band"><div class="wrap">纯学习用模拟器，没有真钱。基本策略提示按 6副牌、庄家软17停牌、可分牌后加倍、可晚投降 的规则给出；长期来看庄家仍有约 0.5% 优势。</div></footer>
+<footer class="band"><div class="wrap">纯学习用模拟器，没有真钱。基本策略提示按 6副牌、可分牌后加倍、可晚投降，并跟随你选的软17规则给出。完美打法下，3赔2 桌庄家优势约 0.5%，6赔5 加软17要牌的桌约 2%。</div></footer>
 
 <script>
 {
-const MIN=10,MAX=1000,START=1000,DECKS=6,PEN=.75,KEY='bj-teach-v1';
+const MIN=10,MAX=1000,START=1000,DECKS=6,PEN=.75,KEY='bj-teach-v1',KBMIN=5,KBMAX=100;
 const CHIPS=[{v:5,c:'#c8102e',n:'红色'},{v:25,c:'#1d7f46',n:'绿色'},{v:100,c:'#1b1b1b',n:'黑色'},{v:500,c:'#6a2c9c',n:'紫色'}];
 const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUITS=['♠','♥','♦','♣'];
-const STEPS=['下注','发牌','保险 / 偷看','玩家行动','庄家行动','结算'];
-const PIDX={bet:0,deal:1,ins:2,peek:2,play:3,dealer:4,done:5};
+const STEPS=['下注','发牌','保险 / 偷看 / 边注','玩家行动','庄家行动','结算'];
+const PIDX={bet:0,deal:1,ins:2,peek:2,ez:2,play:3,dealer:4,done:5};
+const PRESETS={vegas:{bj:1.2,h17:true,ez:true,kb:true},std:{bj:1.5,h17:false,ez:false,kb:false}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
-const fmt=n=>'$'+(Number.isInteger(n)?n:n.toFixed(1));
+const fmt=n=>'$'+(Number.isInteger(n)?n:(+n.toFixed(2)).toString());
 const wait=ms=>new Promise(r=>setTimeout(r,reduce?60:ms));
+const bjName=()=>rules.bj===1.2?'6赔5':'3赔2';
 
-let bank=START,stats,shoe=[],cut=0,total=0,bet=0,chipHist=[],lastBet=0,hands=[],act=0,dealer=[],hole=false,ins=0,phase='bet',busy=false,round=0,log=[],roundStart=START,hint=false,autoHint=false;
+let bank=START,stats,shoe=[],cut=0,total=0,bet=0,kb=0,ez=0,target='main',chipHist=[],lastBet=0,lastKb=0,hands=[],act=0,dealer=[],hole=false,ins=0,phase='bet',busy=false,round=0,log=[],roundStart=START,hint=false,autoHint=false,kbCards=null,kbRes=null,ezRes=null,rules={...PRESETS.vegas};
 
 function newStats(){return{rounds:0,w:0,l:0,p:0,bj:0,peak:START,hist:[]}}
-function safeBank(){return phase==='bet'?bank+bet:phase==='done'?bank:roundStart}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({bank:safeBank(),stats,autoHint}))}catch(e){}}
+function safeBank(){return phase==='bet'?bank+bet+kb:phase==='done'?bank:roundStart}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({bank:safeBank(),stats,autoHint,rules}))}catch(e){}}
 
 function shuffle(){
   shoe=[];
   for(let d=0;d<DECKS;d++)for(const s of SUITS)for(const r of RANKS)shoe.push({r,s,v:r==='A'?11:isNaN(r)?10:+r});
   for(let i=shoe.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shoe[i],shoe[j]]=[shoe[j],shoe[i]]}
   total=shoe.length;cut=Math.floor(total*(1-PEN));
-  shoe.pop(); // burn card
+  shoe.pop();
 }
 const draw=()=>{if(!shoe.length)shuffle();return {...shoe.pop()}};
 function val(cs){let t=0,a=0;for(const c of cs){t+=c.v;if(c.r==='A')a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
 const isBJ=cs=>cs.length===2&&val(cs).t===21;
 const handBJ=h=>!h.split&&isBJ(h.cards);
+
+function kbPay(a,b,dBJ){
+  if(a.v!==10||b.v!==10)return null;
+  const same=a.r===b.r,suited=a.s===b.s;
+  if(same&&suited&&a.r==='K'&&a.s==='♠')return dBJ?[1000,'一对黑桃K + 庄家 Blackjack']:[200,'一对黑桃K'];
+  if(same&&suited&&a.r==='K')return[50,'同花色一对K'];
+  if(same&&suited)return[25,'同花色一对 Q、J 或 10'];
+  if(suited)return[9,'同花色20点'];
+  if(same&&a.r==='K')return[6,'一对K（花色不同）'];
+  return[4,'不同花色20点'];
+}
 
 function say(t,k){log.push({p:STEPS[PIDX[phase]],t,k});$('narr').textContent=t}
 
@@ -307,35 +412,60 @@ function stackHTML(a){
   const ps=piles.map(([c,n])=>{const k=Math.min(n,8);return `<div class="pile" style="--h:${8+k*4}px">${Array.from({length:k},(_,i)=>`<span class="chip" style="--c:${c.c};bottom:${i*4}px"></span>`).join('')}</div>`}).join('');
   return `<div class="stack"><div style="display:flex;gap:3px;align-items:flex-end">${ps}</div><span class="amt">${fmt(a)}</span></div>`;
 }
+const resHTML=(r)=>r?`<span class="res ${r[1]}">${r[0]}</span>`:'';
 function render(){
   const pi=PIDX[phase];
   $('steps').innerHTML=STEPS.map((s,i)=>`<li class="${i===pi?'on':i<pi?'past':''}">${s}</li>`).join('');
+  $('sub').textContent=`6副牌 · Blackjack ${bjName()} · 庄家软17${rules.h17?'要牌':'停牌'} · 限注 $${MIN}–$${MAX}`;
+  $('arc1').textContent=`BLACKJACK PAYS ${rules.bj===1.2?'6 TO 5':'3 TO 2'}`;
+  $('arc2').textContent=`${rules.h17?'庄家软17必须要牌':'庄家17点停牌（含软17）'} · 保险 2赔1`;
   $('dcards').innerHTML=dealer.map((c,i)=>cardHTML(c,i===1&&!hole)).join('');
   $('dtot').innerHTML=dealer.length?(hole?totHTML(dealer):`<span class="tot">明牌 ${dealer[0].r==='A'?'A（1或11）':dealer[0].v}</span>`):'<span class="lbl">等待发牌</span>';
   const left=shoe.length;
   $('shoe').innerHTML=`<div class="shoebox"><i style="height:${Math.max(3,left/total*36)}px"></i><s style="bottom:${5+cut/total*36}px"></s></div>牌靴剩 ${left} 张`;
   $('insbox').innerHTML=ins?`保险${stackHTML(ins)}`:'';
   if(phase==='bet'){
-    $('hands').innerHTML=`<div class="hand"><div class="spot">${bet?stackHTML(bet):'下注区'}</div><div class="lbl" style="margin-top:6px"><b>你</b></div></div>`;
+    const ezs=rules.ez?`<div class="spot sm ez off">EZ BUST<br>发牌后才能押</div>`:'';
+    const main=`<button class="spot${rules.kb&&target==='main'?' sel':''}" data-a="target" data-t="main" aria-label="主注区">${bet?stackHTML(bet):'主注区'}</button>`;
+    const crown=rules.kb?`<button class="spot sm crown${target==='kb'?' sel':''}" data-a="target" data-t="kb" aria-label="皇冠边注区">${kb?stackHTML(kb):`♚ 皇冠<br>$${KBMIN}–$${KBMAX}`}</button>`:'';
+    $('hands').innerHTML=`<div class="hand"><div class="betrow">${ezs}${main}${crown}</div><div class="lbl" style="margin-top:8px">${rules.kb?'点圆圈选择筹码放哪里，金色光圈是当前位置':'<b>你</b>'}</div></div>`;
+    $('sides').innerHTML='';
   }else{
     $('hands').innerHTML=hands.map((h,i)=>`<div class="hand${i===act&&phase==='play'?' on':''}">
       <div class="lbl">${hands.length>1?`第 ${i+1} 手`:'<b>你</b>'}${h.doubled?' · 已加倍':''}</div>
       <div class="cards">${h.cards.map(c=>cardHTML(c)).join('')}</div>
       <div>${totHTML(h.cards,h)}</div>${stackHTML(h.bet)}${h.res?`<span class="res ${h.cls}">${h.res}</span>`:''}</div>`).join('');
+    $('sides').innerHTML=(ez?`<div>EZ Bust${stackHTML(ez)}${resHTML(ezRes)}</div>`:'')+(kb?`<div>♚ King's Bounty${stackHTML(kb)}${resHTML(kbRes)}</div>`:'');
   }
   $('bank').textContent=fmt(bank);
-  $('onbet').textContent=fmt(phase==='bet'?bet:hands.reduce((s,h)=>s+(h.res?0:h.bet),0)+ins);
-  renderCtl();renderHint();renderLog();renderStats();
+  const live=phase==='bet'?bet+kb:hands.reduce((s,h)=>s+(h.res?0:h.bet),0)+ins+(ezRes?0:ez)+(kbRes?0:kb);
+  $('onbet').textContent=fmt(live);
+  renderCtl();renderHint();renderLog();renderStats();renderRules();
 }
+function renderRules(){
+  const lock=!(phase==='bet'||phase==='done');
+  const sb=(k,v,t)=>`<button data-r="${k}" data-x="${v}" class="${String(rules[k])===String(v)?'on':''}"${lock?' disabled':''}>${t}</button>`;
+  $('rules').innerHTML=`<span>牌桌规则</span>
+    <span class="seg">${`<button data-p="vegas"${lock?' disabled':''} class="${same(PRESETS.vegas)?'on':''}">拉斯维加斯 6赔5 桌</button><button data-p="std"${lock?' disabled':''} class="${same(PRESETS.std)?'on':''}">标准 3赔2 桌</button>`}</span>
+    <span>Blackjack 赔 <span class="seg">${sb('bj',1.5,'3赔2')}${sb('bj',1.2,'6赔5')}</span></span>
+    <span>庄家软17 <span class="seg">${sb('h17',false,'停牌')}${sb('h17',true,'要牌')}</span></span>
+    <span>边注 <span class="seg">${sb('ez',!rules.ez,(rules.ez?'✓ ':'')+'EZ Bust').replace(/class="on"|class=""/,rules.ez?'class="on"':'class=""')}${sb('kb',!rules.kb,(rules.kb?'✓ ':'')+'King\'s Bounty').replace(/class="on"|class=""/,rules.kb?'class="on"':'class=""')}</span></span>
+    <span class="note">${lock?'本局进行中，规则在本局结束后才能改。':'规则只能在下注阶段改，和真实赌场一样：桌子的规则是固定印在台呢上的。'}</span>`;
+}
+const same=p=>Object.keys(p).every(k=>rules[k]===p[k]);
 function renderCtl(){
-  const b=(a,t,o={})=>`<button data-a="${a}" class="${o.c||''}"${o.d?' disabled':''}${o.id?` id="${o.id}"`:''}>${t}${o.k?`<kbd>${o.k}</kbd>`:''}</button>`;
+  const b=(a,t,o={})=>`<button data-a="${a}" class="${o.c||''}"${o.d?' disabled':''}${o.v!=null?` data-v="${o.v}"`:''}>${t}${o.k?`<kbd>${o.k}</kbd>`:''}</button>`;
   let h='';
   if(busy){h='<span style="color:#cfe3d6">荷官操作中…</span>'}
   else if(phase==='bet'){
-    h=CHIPS.map(c=>`<button class="chipb" data-a="chip" data-v="${c.v}" aria-label="下注 ${c.v}"${bank<c.v||bet+c.v>MAX?' disabled':''}><span class="chip" style="--c:${c.c}">${c.v}</span></button>`).join('')
-     +b('undo','撤回',{c:'ghost',d:!chipHist.length})+b('clear','清空',{c:'ghost',d:!bet})
-     +(lastBet?b('rebet','重复上局 '+fmt(lastBet),{c:'ghost',d:bank+bet<lastBet||bet===lastBet}):'')
-     +b('deal','发牌',{c:'pri',d:bet<MIN,k:'Enter'});
+    const cur=target==='kb'?kb:bet,cap=target==='kb'?KBMAX:MAX;
+    h=CHIPS.map(c=>`<button class="chipb" data-a="chip" data-v="${c.v}" aria-label="下注 ${c.v}"${bank<c.v||cur+c.v>cap?' disabled':''}><span class="chip" style="--c:${c.c}">${c.v}</span></button>`).join('')
+     +b('undo','撤回',{c:'ghost',d:!chipHist.length})+b('clear','清空',{c:'ghost',d:!bet&&!kb})
+     +(lastBet?b('rebet','重复上局 '+fmt(lastBet+(rules.kb?lastKb:0)),{c:'ghost',d:bank+bet+kb<lastBet+(rules.kb?lastKb:0)}):'')
+     +b('deal','发牌',{c:'pri',d:bet<MIN||(kb>0&&kb<KBMIN),k:'Enter'});
+  }else if(phase==='ez'){
+    const m=hands[0].bet,half=Math.max(5,Math.floor(m/2/5)*5);
+    h=b('ezbet','押 EZ Bust '+fmt(m)+'（等于主注）',{c:'pri',d:bank<m,v:m})+(half<m?b('ezbet','押 '+fmt(half),{d:bank<half,v:half}):'')+b('noez','不押（推荐）');
   }else if(phase==='ins'){
     const h0=hands[0];
     h=handBJ(h0)?b('even','拿平赔（立刻1赔1）',{c:'pri'})+b('noins','不拿，继续')
@@ -344,14 +474,16 @@ function renderCtl(){
     const x=hands[act];
     h=b('hit','要牌',{c:'pri',k:'H'})+b('stand','停牌',{c:'pri',k:'S'})+b('double','加倍',{d:!canDouble(x),k:'D'})+b('split','分牌',{d:!canSplit(x),k:'P'})+b('surr','投降',{d:!canSurr(x),k:'R'})+b('hint','提示',{c:'ghost'});
   }else if(phase==='done'){
-    h=(bank>=MIN||bank>=lastBet)?b('again','同注再来 '+fmt(Math.min(lastBet,bank)),{c:'pri',d:Math.min(lastBet,bank)<MIN,k:'Enter'})+b('newbet','改注',{c:'ghost'}):'';
-    if(bank<MIN)h+=b('refill','筹码不足：重新领取 $1000',{c:'pri'});
+    const v=Math.min(lastBet,bank);
+    if(bank>=MIN)h=b('again','同注再来 '+fmt(v+(rules.kb&&bank-v>=lastKb?lastKb:0)),{c:'pri',d:v<MIN,k:'Enter'})+b('newbet','改注',{c:'ghost'});
+    else h=b('refill','筹码不足：重新领取 $1000',{c:'pri'});
   }
   $('ctl').innerHTML=h;
 }
 function renderHint(){
   const el=$('hint');
   if(phase==='play'&&!busy&&(hint||autoHint)){const [a,w]=advise(hands[act]);el.hidden=false;el.innerHTML=`基本策略建议：<em>${a}</em>　${w}`}
+  else if(phase==='ez'&&!busy&&(hint||autoHint)){el.hidden=false;el.innerHTML='基本策略建议：<em>不押</em>　庄家明牌 2–6 爆牌概率不到一半，1赔1 长期一定亏。'}
   else el.hidden=true;
 }
 function renderLog(){
@@ -371,7 +503,7 @@ const canSplit=h=>h&&h.cards.length===2&&h.cards[0].v===h.cards[1].v&&hands.leng
 const canSurr=h=>h&&hands.length===1&&h.cards.length===2&&!h.split;
 
 function advise(h){
-  const u=dealer[0].v,{t,soft}=val(h.cards),dbl=canDouble(h);
+  const u=dealer[0].v,{t,soft}=val(h.cards),dbl=canDouble(h),H=rules.h17;
   const D=(alt,why)=>dbl?['加倍',why]:[alt,alt==='停牌'?'不能加倍时改为停牌。':'不能加倍时改为要牌。'];
   const small=u>=2&&u<=6;
   if(canSplit(h)){
@@ -383,10 +515,11 @@ function advise(h){
     if(r===6&&u<=6)return['分牌','庄家2–6容易爆牌，分开两手6让庄家更可能先爆。'];
     if(r===4&&(u===5||u===6))return['分牌','庄家5、6最容易爆牌，此时连一对4也值得分。'];
   }
-  if(canSurr(h)&&!soft&&((t===16&&u>=9&&h.cards[0].v!==8)||(t===15&&u===10)))return['投降','这手牌赢面很低，投降只输一半，长期比硬打亏得少。'];
+  if(canSurr(h)&&!soft&&((t===16&&u>=9&&h.cards[0].v!==8)||(t===15&&u===10)||(H&&u===11&&(t===15||t===17))))return['投降','这手牌赢面很低，投降只输一半，长期比硬打亏得少。'];
   if(soft){
-    if(t>=19)return['停牌','软19以上已经很强，停牌。'];
-    if(t===18){if(u>=3&&u<=6)return D('停牌','庄家明牌弱，软18再拿一张不会爆，加倍多赢。');return u<=8?['停牌','软18对庄家2、7、8够用了。']:['要牌','庄家9、10、A很强，软18大概率输，要牌也不会爆。']}
+    if(t>=20)return['停牌','软20以上已经很强，停牌。'];
+    if(t===19)return H&&u===6?D('停牌','庄家软17要牌时，6点更容易爆，软19加倍略占优。'):['停牌','软19已经很强，停牌。'];
+    if(t===18){if((u>=3&&u<=6)||(H&&u===2))return D('停牌','庄家明牌弱，软18再拿一张不会爆，加倍多赢。');return u<=8?['停牌','软18对庄家这张牌够用了。']:['要牌','庄家9、10、A很强，软18大概率输，要牌也不会爆。']}
     if(t===17)return u>=3&&u<=6?D('要牌','软17拿牌不会爆，庄家弱时加倍。'):['要牌','软17太小，再要一张不可能爆。'];
     if(t>=15)return u>=4&&u<=6?D('要牌','庄家4–6最易爆，加倍扩大收益。'):['要牌','软牌要牌不会爆，放心要。'];
     return u===5||u===6?D('要牌','庄家5、6最易爆，加倍扩大收益。'):['要牌','软牌要牌不会爆，放心要。'];
@@ -394,33 +527,41 @@ function advise(h){
   if(t>=17)return['停牌','17点以上再要牌爆牌机会太大。'];
   if(t>=13)return small?['停牌','庄家明牌2–6，很可能自己爆牌，让庄家去冒险。']:['要牌','庄家明牌7以上，大概率做成17点以上，你这手不够大，只能要牌。'];
   if(t===12)return u>=4&&u<=6?['停牌','庄家4–6最容易爆牌，12点停牌。']:['要牌','12点只有拿到10点牌才会爆，概率不到三分之一，要牌更好。'];
-  if(t===11)return u<=10?D('要牌','11点再来一张10点牌就是21，最适合加倍。'):['要牌','庄家是A时11点只要牌不加倍（本桌规则）。'];
+  if(t===11)return u<=10||H?D('要牌','11点再来一张10点牌就是21，最适合加倍。'):['要牌','庄家软17停牌的桌子，11点对 A 只要牌不加倍。'];
   if(t===10)return u<=9?D('要牌','10点很可能变成20，庄家明牌比你小，加倍。'):['要牌','庄家10或A很强，10点只要牌。'];
   if(t===9)return u>=3&&u<=6?D('要牌','庄家3–6偏弱，9点加倍略有利。'):['要牌','9点不可能爆，要牌。'];
   return['要牌','8点以下不可能爆，一定要牌。'];
 }
 
 /* ---------- flow ---------- */
-function startRound(){
-  if(shoe.length<=cut){shuffle();log=[];say('牌靴里的黄色切牌已经出现，荷官重新洗 6 副牌，并烧掉第一张牌（不用的牌）。')}
-}
 async function deal(){
-  if(bet<MIN)return;
-  busy=true;round++;roundStart=bank+bet;lastBet=bet;
-  log=[];startRound();
+  if(bet<MIN||(kb>0&&kb<KBMIN))return;
+  busy=true;round++;roundStart=bank+bet+kb;lastBet=bet;lastKb=kb;
+  log=[];
+  if(shoe.length<=cut){shuffle();say('牌靴里的黄色切牌已经出现，荷官重新洗 6 副牌，并烧掉第一张牌（不用的牌）。')}
   phase='deal';
-  hands=[{cards:[],bet}];bet=0;chipHist=[];dealer=[];hole=false;ins=0;act=0;hint=false;
-  say(`第 ${round} 局：你押了 ${fmt(hands[0].bet)}，下注结束（No more bets）。荷官开始发牌。`);
+  hands=[{cards:[],bet}];bet=0;chipHist=[];dealer=[];hole=false;ins=0;ez=0;ezRes=null;kbRes=null;act=0;hint=false;
+  say(`第 ${round} 局：主注 ${fmt(hands[0].bet)}${kb?`，皇冠边注 ${fmt(kb)}`:''}。下注结束（No more bets），荷官开始发牌。`);
   render();
   const seq=[()=>hands[0].cards.push(draw()),()=>dealer.push(draw()),()=>hands[0].cards.push(draw()),()=>dealer.push(draw())];
   for(const f of seq){await wait(420);f();render()}
+  kbCards=[...hands[0].cards];
   const up=dealer[0];
-  say(`发牌顺序：你 → 庄家明牌 → 你 → 庄家底牌（扣着）。你的两张是 ${hands[0].cards.map(c=>c.r).join(' + ')}，庄家明牌 ${up.r}。`);
+  say(`发牌顺序：你 → 庄家明牌 → 你 → 庄家底牌（扣着）。你的两张是 ${hands[0].cards.map(c=>c.r+c.s).join(' + ')}，庄家明牌 ${up.r}。`);
   await wait(500);
+  if(kb){
+    const r=kbPay(kbCards[0],kbCards[1],false);
+    say(r?`皇冠边注：你前两张都是10点牌，中了“${r[1]}”档，结算时按赔率表赔付${r[0]===200?'（如果庄家也是 Blackjack 会升到 1000赔1）':''}。`:'皇冠边注：你前两张不是两张10点牌，这个边注会输，结算时收走。');
+  }
   if(up.r==='A'){
     phase='ins';busy=false;
     if(handBJ(hands[0]))say('你拿到 Blackjack，但庄家明牌是 A。荷官问你要不要“平赔”（Even money）：现在就按1赔1收钱，不再冒平局的风险。');
     else say(`庄家明牌是 A，荷官询问保险（Insurance）。保险最多是原注的一半（${fmt(hands[0].bet/2)}），如果庄家底牌是10点牌就赔2赔1。基本策略：不买保险。`);
+    render();return;
+  }
+  if(rules.ez&&up.v>=2&&up.v<=6){
+    phase='ez';busy=false;
+    say(`庄家明牌是 ${up.r}（2–6），可以押 EZ Bust：赌庄家最后会爆牌，赔 1赔1，金额最多等于主注 ${fmt(hands[0].bet)}。`);
     render();return;
   }
   await peek();
@@ -432,7 +573,7 @@ async function peek(){
     if(isBJ(dealer)){
       hole=true;
       say(`底牌是 ${dealer[1].r}，庄家 Blackjack！本局直接结算，玩家不用再行动。`);
-      if(ins){bank+=ins*3;say(`保险赢了：${fmt(ins)} 按2赔1，拿回 ${fmt(ins*3)}（本金加赢的 ${fmt(ins*2)}）。`,'money');ins=0}
+      if(ins){bank+=ins*3;say(`保险赢了：${fmt(ins)} 按2赔1，赢 ${fmt(ins*2)}，连本金拿回 ${fmt(ins*3)}。`,'money');ins=0}
       if(handBJ(h)){h.res='平局';h.cls='';bank+=h.bet;stats.p++;say(`你也是 Blackjack，双方平局（Push），退回 ${fmt(h.bet)}。`,'money')}
       else{h.res='输';h.cls='lose';stats.l++;say(`你输掉 ${fmt(h.bet)}。注意：庄家 Blackjack 时你没机会加倍或分牌，所以只输原注。`,'money')}
       return finish();
@@ -441,8 +582,8 @@ async function peek(){
     if(ins){say(`保险输了，收走 ${fmt(ins)}。`,'money');ins=0}
   }
   if(handBJ(h)){
-    hole=true;const win=h.bet*1.5;bank+=h.bet+win;h.res='Blackjack 3赔2';h.cls='win';stats.w++;stats.bj++;
-    say(`你是 Blackjack，庄家不是！按3赔2赔付：赢 ${fmt(win)}，连本金拿回 ${fmt(h.bet+win)}。`,'money');
+    hole=true;const win=h.bet*rules.bj;bank+=h.bet+win;h.res='Blackjack '+bjName();h.cls='win';stats.w++;stats.bj++;
+    say(`你是 Blackjack，庄家不是！本桌按 ${bjName()} 赔付：押 ${fmt(h.bet)} 赢 ${fmt(win)}，连本金拿回 ${fmt(h.bet+win)}。${rules.bj===1.2?`如果是 3赔2 的桌，这里能赢 ${fmt(h.bet*1.5)}。`:''}`,'money');
     return finish();
   }
   phase='play';busy=false;act=0;
@@ -496,15 +637,23 @@ async function next(){
   if(act<hands.length){say(prompt());render();return}
   await dealerPlay();
 }
+const mustHit=()=>{const {t,soft}=val(dealer);return t<17||(rules.h17&&t===17&&soft)};
 async function dealerPlay(){
   phase='dealer';busy=true;act=-1;hole=true;
-  say(`所有玩家行动完毕。庄家翻开底牌 ${dealer[1].r}，两张共 ${val(dealer).t} 点。`);render();await wait(800);
+  say(`所有玩家行动完毕。庄家翻开底牌 ${dealer[1].r}，两张共 ${val(dealer).soft&&val(dealer).t<21?'软 ':''}${val(dealer).t} 点。`);render();await wait(800);
   const live=hands.some(h=>!h.bust&&!h.surr);
   if(!live){say('你所有手牌都已爆牌或投降，庄家不需要再补牌。')}
   else{
-    while(val(dealer).t<17){const c=draw();dealer.push(c);say(`庄家不到17点必须要牌：拿到 ${c.r}，现在 ${val(dealer).t} 点。`);render();await wait(800)}
+    while(mustHit()){
+      const s=val(dealer);const c=draw();dealer.push(c);
+      say(`${s.t===17?'庄家是软17，本桌规则（HIT SOFT 17）必须继续要牌':'庄家不到17点必须要牌'}：拿到 ${c.r}，现在 ${val(dealer).t} 点。`);render();await wait(800);
+    }
     const {t,soft}=val(dealer);
-    say(t>21?`庄家 ${t} 点爆牌！所有还没爆牌的手都赢。`:`庄家 ${soft?'软 ':''}${t} 点，达到17点必须停牌。`);
+    say(t>21?`庄家 ${t} 点爆牌！所有还没爆牌的手都赢。`:`庄家 ${soft?'软 ':''}${t} 点，${soft&&t===17?'本桌软17停牌':'达到17点必须停牌'}。`);
+    if(ez){
+      if(t>21){bank+=ez*2;ezRes=['EZ 赢 1赔1','win'];say(`EZ Bust 边注：庄家爆了，赢 ${fmt(ez)}，连本金拿回 ${fmt(ez*2)}。`,'money')}
+      else{ezRes=['EZ 输','lose'];say(`EZ Bust 边注：庄家没爆，收走 ${fmt(ez)}。`,'money')}
+    }
   }
   settle();
 }
@@ -523,28 +672,48 @@ function settle(){
 }
 function finish(){
   phase='done';busy=false;act=-1;hole=true;ins=0;
+  if(ez&&!ezRes){bank+=ez;ezRes=['EZ 退回',''];say(`EZ Bust 边注：庄家没有补牌，按规则退回本金 ${fmt(ez)}。`,'money')}
+  if(kb&&!kbRes){
+    const r=kbPay(kbCards[0],kbCards[1],isBJ(dealer));
+    if(r){const w=kb*r[0];bank+=kb+w;kbRes=[`皇冠 ${r[0]}赔1`,'win'];say(`皇冠边注：${r[1]}，${r[0]}赔1。押 ${fmt(kb)} 赢 ${fmt(w)}，连本金拿回 ${fmt(kb+w)}。`,'money')}
+    else{kbRes=['皇冠 输','lose'];say(`皇冠边注：前两张不是两张10点牌，收走 ${fmt(kb)}。`,'money')}
+  }
   stats.rounds++;const d=bank-roundStart;stats.hist.push(d);if(stats.hist.length>200)stats.hist.shift();stats.peak=Math.max(stats.peak,bank);
-  say(`本局结束，${d>0?`你净赢 ${fmt(d)}`:d<0?`你净输 ${fmt(-d)}`:'不输不赢'}。荷官收牌放进弃牌架。可以同注再来，或改注。`);
+  say(`本局结束，${d>0?`你净赢 ${fmt(d)}`:d<0?`你净输 ${fmt(-d)}`:'不输不赢'}（含边注）。荷官收牌放进弃牌架。可以同注再来，或改注。`);
   save();render();
 }
-function toBet(){phase='bet';hands=[];dealer=[];hole=false;bet=0;chipHist=[];render()}
+function toBet(){phase='bet';hands=[];dealer=[];hole=false;bet=0;kb=0;ez=0;ezRes=null;kbRes=null;chipHist=[];target='main';render()}
 
 /* ---------- events ---------- */
+function place(t,v){if(t==='kb'){kb+=v}else{bet+=v}bank-=v;chipHist.push([t,v])}
 $('ctl').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||t.disabled)return;const a=t.dataset.a;
-  if(a==='chip'){const v=+t.dataset.v;bank-=v;bet+=v;chipHist.push(v);render()}
-  else if(a==='undo'){const v=chipHist.pop();bank+=v;bet-=v;render()}
-  else if(a==='clear'){bank+=bet;bet=0;chipHist=[];render()}
-  else if(a==='rebet'){bank+=bet;bet=lastBet;bank-=bet;chipHist=[bet];render()}
+  if(a==='chip'){place(rules.kb?target:'main',+t.dataset.v);render()}
+  else if(a==='undo'){const [w,v]=chipHist.pop();if(w==='kb')kb-=v;else bet-=v;bank+=v;render()}
+  else if(a==='clear'){bank+=bet+kb;bet=0;kb=0;chipHist=[];render()}
+  else if(a==='rebet'){bank+=bet+kb;bet=0;kb=0;chipHist=[];place('main',lastBet);if(rules.kb&&lastKb)place('kb',lastKb);render()}
   else if(a==='deal')deal();
+  else if(a==='ezbet'){ez=+t.dataset.v;bank-=ez;hint=false;say(`你押了 EZ Bust ${fmt(ez)}，放在白色 EZ BUST 圆圈里。`,'money');peek()}
+  else if(a==='noez'){hint=false;say('你没有押 EZ Bust。');peek()}
   else if(a==='ins'){ins=hands[0].bet/2;bank-=ins;say(`你买了保险 ${fmt(ins)}，单独放在保险线上。`,'money');peek()}
   else if(a==='noins'){say('你选择不买保险。');peek()}
   else if(a==='even'){const h=hands[0];hole=true;bank+=h.bet*2;h.res='平赔 1赔1';h.cls='win';stats.w++;stats.bj++;say(`你拿了平赔：立刻按1赔1拿回 ${fmt(h.bet*2)}。荷官翻开底牌给你看：${dealer[1].r}。`,'money');finish()}
   else if(a==='hint'){hint=true;renderHint()}
-  else if(a==='again'){const v=Math.min(lastBet,bank);toBet();bank-=v;bet=v;chipHist=[v];deal()}
-  else if(a==='newbet'){toBet();say('请重新下注：点击筹码放进下注圈，然后按“发牌”。')}
+  else if(a==='again'){const v=Math.min(lastBet,bank);toBet();place('main',v);if(rules.kb&&lastKb&&bank>=lastKb)place('kb',lastKb);deal()}
+  else if(a==='newbet'){toBet();say('请重新下注：点击筹码放进下注区，然后按“发牌”。')}
   else if(a==='refill'){bank=START;toBet();say('已重新领取 $1000 筹码。');save()}
   else action(a);
+});
+$('hands').addEventListener('click',e=>{const t=e.target.closest('button[data-a="target"]');if(!t)return;target=t.dataset.t;render()});
+$('rules').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(phase==='done')toBet();
+  if(t.dataset.p)rules={...PRESETS[t.dataset.p]};
+  else{const k=t.dataset.r,x=t.dataset.x;rules[k]=k==='bj'?+x:x==='true'}
+  if(!rules.kb&&kb){bank+=kb;kb=0;chipHist=chipHist.filter(c=>c[0]!=='kb')}
+  if(!rules.kb)target='main';
+  say(`牌桌规则：Blackjack ${bjName()}，庄家软17${rules.h17?'要牌':'停牌'}${rules.ez?'，有 EZ Bust':''}${rules.kb?'，有皇冠边注':''}。`);
+  save();render();
 });
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input,textarea')||e.metaKey||e.ctrlKey)return;
@@ -552,17 +721,30 @@ document.addEventListener('keydown',e=>{
   if(!m)return;const btn=document.querySelector(`#ctl button[data-a="${m}"]`);if(btn&&!btn.disabled){e.preventDefault();btn.click()}
 });
 $('autohint').addEventListener('change',e=>{autoHint=e.target.checked;save();renderHint()});
-$('reset').addEventListener('click',()=>{if(busy)return;bank=START;stats=newStats();log=[];round=0;lastBet=0;toBet();say('已重置：余额 $1000，战绩清零。');save()});
+$('reset').addEventListener('click',()=>{if(busy)return;bank=START;stats=newStats();log=[];round=0;lastBet=0;lastKb=0;toBet();say('已重置：余额 $1000，战绩清零。');save()});
+
+/* ---------- odds calculator ---------- */
+const ODDS=[[1,1,'1赔1','普通赢、平赔、EZ Bust'],[3,2,'3赔2','Blackjack（标准桌）'],[6,5,'6赔5','Blackjack（拉斯维加斯常见低注桌）'],[2,1,'2赔1','保险'],[4,1,'4赔1','皇冠边注最低档'],[25,1,'25赔1','皇冠：同花色一对 Q/J/10'],[1000,1,'1000赔1','皇冠：一对黑桃K + 庄家 Blackjack']];
+function drawOdds(){
+  const a=Math.max(0,+$('oddsamt').value||0);
+  const mx=Math.log10(a*1001+1)||1;
+  $('oddsrows').innerHTML=ODDS.map(([x,y,n,u])=>{const w=a*x/y,lg=v=>Math.log10(v+1)/mx*100;return `<div class="orow"><b>${n}</b><div class="bar"><i style="width:${lg(a)}%"></i><u style="width:${Math.max(0,lg(a+w)-lg(a))}%"></u></div><small>${u}：押 ${fmt(a)} ÷ ${y} × ${x}</small><div class="got">赢 ${fmt(w)}<span>拿回 ${fmt(a+w)}</span></div></div>`}).join('')
+    +'<p style="color:var(--mute);font-size:13px;margin-top:8px">灰色是本金，绿色是赢的部分；条形按对数比例画，不然 1000赔1 会把别的挤没。</p>';
+}
+$('oddsamt').addEventListener('input',drawOdds);
+document.querySelector('.calc .pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('oddsamt').value=b.dataset.v;drawOdds()});
 
 /* ---------- static teaching content ---------- */
 const fig=(cs,cap)=>`<figure><div class="cards" style="min-height:0">${cs.map(([r,s])=>cardHTML({r,s,seen:true})).join('')}</div><figcaption>${cap}</figcaption></figure>`;
 $('valfig').innerHTML=fig([['2','♣'],['9','♥']],'2–10 按牌面')+fig([['J','♠'],['Q','♦'],['K','♣']],'J Q K 都算 10')+fig([['A','♥']],'A 算 1 或 11')+fig([['A','♠'],['K','♥']],'Blackjack');
 $('chipfig').innerHTML=CHIPS.map(c=>`<figure><span class="chip" style="--c:${c.c}">${c.v}</span>${c.n} $${c.v}</figure>`).join('');
-const PAY=[['Blackjack',1.5,'3赔2'],['保险中了',2,'2赔1'],['普通赢',1,'1赔1'],['平局 Push',0,'退本金'],['投降',-.5,'输一半'],['输 / 爆牌',-1,'输全部']];
+const PAY=[['Blackjack（标准桌）',1.5,'3赔2'],['Blackjack（6赔5桌）',1.2,'6赔5'],['保险中了',2,'2赔1'],['普通赢',1,'1赔1'],['平局 Push',0,'退本金'],['投降',-.5,'输一半'],['输 / 爆牌',-1,'输全部']];
 $('pay').innerHTML=PAY.map(([a,v,b])=>`<div><span>${a}</span><i style="width:${Math.abs(v)/2*100}%;${v<0?'background:var(--red)':v===0?'background:var(--mute);width:3px':''}"></i><b>${b}</b></div>`).join('');
+const KBT=[[[['K','♠'],['K','♠']],'一对黑桃K + 庄家 Blackjack',1000],[[['K','♠'],['K','♠']],'一对黑桃K',200],[[['K','♥'],['K','♥']],'同花色一对K（红心、方块、梅花）',50],[[['Q','♦'],['Q','♦']],'同花色一对 Q、J 或 10',25],[[['K','♣'],['10','♣']],'同花色20点（点数不同）',9],[[['K','♥'],['K','♣']],'一对K，花色不同',6],[[['J','♦'],['10','♠']],'其他20点（花色不同）',4]];
+$('kbt').innerHTML=KBT.map(([cs,n,x])=>`<tr><td><div class="cards">${cs.map(([r,s])=>cardHTML({r,s,seen:true})).join('')}</div></td><td style="font-weight:400">${n}</td><td>${x} 赔 1</td></tr>`).join('');
 const OPS=[['要牌 Hit','任何时候，只要没爆牌、没停牌','不变','手指在桌面轻敲（鞋盒发牌桌）或朝自己勾牌'],['停牌 Stand','任何时候','不变','手掌平放在牌上方左右挥动'],['加倍 Double','只限前两张牌（本桌分牌后也可以）','再加一份等于原注的筹码，只拿一张牌','在原注旁边放上等额筹码，竖一根手指'],['分牌 Split','前两张点数相同（10点牌可互分），最多分成4手；A只能分一次','再加一份等额筹码，变成两手独立的注','在原注旁边放上等额筹码，比出 V 字'],['投降 Surrender','只限前两张牌、未做其他操作、庄家偷看过不是 Blackjack','退回一半，输掉一半','用手指在桌面划一条线，同时口头说“投降”'],['保险 Insurance','仅当庄家明牌是 A，玩家行动之前','另押最多原注一半，庄家 Blackjack 时赔2赔1','把筹码放在牌桌上的 Insurance 线上']];
 $('ops').innerHTML=OPS.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
-const TERMS=[['爆牌','Bust','点数超过21，立即输掉。'],['平局','Push','和庄家点数相同，退回本金。'],['底牌','Hole card','庄家扣着的第二张牌。'],['偷看','Peek','庄家明牌是 A 或10点牌时，先查看底牌是否 Blackjack。'],['牌靴','Shoe','装多副牌的发牌盒，本桌 6 副共 312 张。'],['切牌','Cut card','插在牌靴里的黄色塑料片，发到它就在本局结束后重新洗牌。本桌约发掉 75% 的牌后洗牌。'],['烧牌','Burn card','洗牌后第一张直接弃掉不用。'],['软17','Soft 17','含按11算的 A 的17点，如 A+6。本桌庄家软17也停牌（S17），对玩家略有利。'],['平赔','Even money','你有 Blackjack 而庄家明牌是 A 时，选择立刻按1赔1收钱，效果等同买保险。'],['限注','Table limits','每局最低和最高下注额，本桌 $10–$1000。'],['基本策略','Basic strategy','根据你的点数和庄家明牌算出的数学最优打法，能把庄家优势降到约 0.5%。']];
+const TERMS=[['爆牌','Bust','点数超过21，立即输掉。'],['平局','Push','和庄家点数相同，退回本金。'],['底牌','Hole card','庄家扣着的第二张牌。'],['偷看','Peek','庄家明牌是 A 或10点牌时，先查看底牌是否 Blackjack。'],['牌靴','Shoe','装多副牌的发牌盒，本桌 6 副共 312 张。'],['切牌','Cut card','插在牌靴里的黄色塑料片，发到它就在本局结束后重新洗牌。本桌约发掉 75% 的牌后洗牌。'],['烧牌','Burn card','洗牌后第一张直接弃掉不用。'],['软17','Soft 17','含按11算的 A 的17点，如 A+6。台面写 DEALER MUST HIT SOFT 17（H17）表示庄家软17还要再拿牌，对玩家不利约 0.2%。'],['边注','Side bet','主注以外、可选的额外下注，如 EZ Bust、King\'s Bounty。赔率高但庄家优势也高。'],['平赔','Even money','你有 Blackjack 而庄家明牌是 A 时，选择立刻按1赔1收钱，效果等同买保险。'],['限注','Table limits','每局最低和最高下注额，本桌主注 $10–$1000，皇冠边注 $5–$100。'],['基本策略','Basic strategy','根据你的点数和庄家明牌算出的数学最优打法。']];
 $('terms').innerHTML=TERMS.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
 
 /* ---------- boot ---------- */
@@ -572,11 +754,12 @@ function start(data){
   bank=d&&typeof d.bank==='number'&&d.bank>=0?d.bank:START;
   stats=Object.assign(newStats(),d&&d.stats||{});
   autoHint=!!(d&&d.autoHint);$('autohint').checked=autoHint;
+  if(d&&d.rules)rules=Object.assign({...PRESETS.vegas},d.rules);
   shuffle();phase='bet';
-  render();
-  $('narr').textContent='欢迎入座。先点击下方筹码把注码放进下注圈（最低 $10），然后按“发牌”。';
+  drawOdds();render();
+  $('narr').textContent='欢迎入座。现在是拉斯维加斯 6赔5 桌的规则（可在下方切换）。先点筹码放进主注区（最低 $10），想押皇冠边注就先点一下橙色圆圈，然后按“发牌”。';
 }
-window.claude?.hot?.snapshot?.(()=>({bank:safeBank(),stats,autoHint}));
+window.claude?.hot?.snapshot?.(()=>({bank:safeBank(),stats,autoHint,rules}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
