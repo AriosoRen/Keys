@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21点双人桌</title>
+<meta name="claude:search" content="两到四人同桌的21点（Blackjack）牌桌：大家各自下注，轮流要牌、停牌、加倍、分牌、投降，一起对抗电脑庄家，看谁筹码多。可以各用各的手机实时联机，也可以同一台手机轮流玩。绿色台呢赌场风格，支持 3赔2 / 6赔5 与庄家软17规则，带基本策略提示。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#0d5c3c;--felt2:#0a4a30;--rail:#3a2416;--cream:#f7f1e3;--red:#c8102e;--gold:#e9c46a;--soft:#cfe3d6}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--felt2);color:var(--cream);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,16px) 40px}
+h1{font-size:clamp(28px,4.4vw,44px);font-weight:800;line-height:1.1;margin:0}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 18px;margin-bottom:12px}
+.head p{margin:0;color:var(--soft);font-size:14px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:0;list-style:none}
+.steps li{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:#b9d3c3}
+.steps li.on{background:var(--cream);color:var(--felt2);font-weight:800}
+.steps li.past{color:#e7f1ea;background:rgba(255,255,255,.16)}
+button{font:600 16px "Noto Sans SC",system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:0;cursor:pointer;background:var(--cream);color:#1d2a22}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--gold);color:#2b1a0f;font-weight:800}
+button.ghost{background:transparent;color:var(--cream);border:1.5px solid rgba(247,241,227,.6)}
+button:disabled{opacity:.38;cursor:not-allowed}
+input[type=text]{font:600 16px "Noto Sans SC",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid rgba(247,241,227,.4);background:rgba(0,0,0,.25);color:var(--cream);width:12em;max-width:100%}
+
+/* lobby */
+.lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:8px}
+.panel{background:rgba(0,0,0,.22);border:1px solid rgba(247,241,227,.15);border-radius:16px;padding:18px}
+.panel h2{font-size:22px;margin:0 0 6px}
+.panel p{color:var(--soft);font-size:15px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-size:14px;color:var(--soft);margin-top:10px}
+.status b{color:var(--gold)}
+
+/* table */
+.table{position:relative;background:radial-gradient(ellipse at 50% 30%,#13784f 0,var(--felt) 55%,#084529 100%);border:14px solid var(--rail);border-top-width:10px;border-radius:18px 18px 46% 46% / 18px 18px 16% 16%;box-shadow:inset 0 0 0 2px rgba(233,196,106,.35),0 18px 40px rgba(0,0,0,.35);padding:16px clamp(8px,2.5vw,28px) clamp(40px,7vw,80px);--cw:clamp(46px,8.5vw,76px)}
+.who{text-align:center}
+.lbl{font-size:13px;color:var(--soft);margin-bottom:6px}
+.lbl b{color:var(--cream);font-size:15px}
+.tot{display:inline-block;margin-top:6px;font:600 15px/1 Oswald,sans-serif;background:rgba(0,0,0,.35);color:var(--cream);padding:5px 10px;border-radius:99px}
+.tot.bj{background:var(--gold);color:#3a2416}.tot.bust{background:var(--red)}
+.shoe{position:absolute;top:12px;right:clamp(8px,2.5vw,26px);text-align:center;font-size:12px;color:var(--soft);width:70px}
+.shoebox{height:40px;border-radius:6px 14px 6px 6px;background:linear-gradient(#5b3a26,#2e1b10);position:relative;overflow:hidden}
+.shoebox i{position:absolute;left:6px;right:6px;bottom:4px;background:repeating-linear-gradient(90deg,#9e1b2c 0 3px,#f7f1e3 3px 4px);border-radius:2px}
+.shoebox s{position:absolute;left:4px;right:4px;height:3px;background:#e9c46a;text-decoration:none}
+.cards{display:flex;justify-content:center;min-height:calc(var(--cw)*1.4)}
+.card{width:var(--cw);aspect-ratio:5/7;border-radius:7px;background:#fffdf7;color:#15171a;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.15),0 6px 14px rgba(0,0,0,.35);font-family:Oswald,"Noto Sans SC",sans-serif;flex:none}
+.card+.card{margin-left:calc(var(--cw)*-.45)}
+.card.red{color:#c8102e}
+.card .tl,.card .br{position:absolute;font-size:calc(var(--cw)*.21);line-height:.95;text-align:center;font-weight:700}
+.card .tl{top:4px;left:5px}.card .br{bottom:4px;right:5px;transform:rotate(180deg)}
+.card .pip{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.5)}
+.card.back{background:repeating-linear-gradient(45deg,#9e1b2c 0 6px,#b52236 6px 12px);border:4px solid #fffdf7}
+.card.deal{animation:deal .36s ease-out both}
+@keyframes deal{from{transform:translate(100px,-80px) rotate(16deg);opacity:0}to{transform:none;opacity:1}}
+.arc{display:block;width:min(520px,100%);margin:6px auto 2px;height:auto}
+.arc text{fill:#e9c46a;font:700 22px Oswald,sans-serif;letter-spacing:.12em}
+.arc text.s{fill:var(--soft);font:600 15px "Noto Sans SC",sans-serif}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:6px}
+.seat{border-radius:16px;padding:10px 8px;text-align:center;border:2px solid rgba(247,241,227,.14);background:rgba(0,0,0,.12)}
+.seat.turn{border-color:var(--gold);background:rgba(233,196,106,.12)}
+.seat .nm{font-weight:800;font-size:16px}
+.seat .nm em{font-style:normal;font-size:12px;background:var(--gold);color:#3a2416;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.seat .bk{font:600 14px Oswald,sans-serif;color:var(--soft)}
+.seat .st{font-size:13px;color:var(--soft);margin-top:4px}
+.hands{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px;--cw:clamp(40px,7vw,62px)}
+.hand{padding:4px;border-radius:10px;border:2px solid transparent}
+.hand.on{border-color:var(--gold)}
+.res{display:inline-block;margin-top:5px;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--cream);color:var(--felt2)}
+.res.win{background:var(--gold);color:#3a2416}.res.lose{background:#2a1a12;color:#f3d9cf}
+.stack{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:5px}
+.pile{position:relative;width:34px;height:var(--h,10px)}
+.chip{--c:#c8102e;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px Oswald,sans-serif;background:radial-gradient(circle,var(--c) 0 55%,#fff 56% 60%,var(--c) 61% 100%);box-shadow:0 2px 0 rgba(0,0,0,.35);position:relative}
+.chip::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(transparent 0 22deg,rgba(255,255,255,.9) 22deg 30deg,transparent 30deg 45deg);-webkit-mask:radial-gradient(circle,transparent 0 63%,#000 64%);mask:radial-gradient(circle,transparent 0 63%,#000 64%)}
+.pile .chip{position:absolute;left:0;width:34px;height:11px;border-radius:50%/50%;font-size:0;background:var(--c);box-shadow:0 1px 0 rgba(0,0,0,.4),inset 0 -2px 0 rgba(0,0,0,.25)}
+.pile .chip::before{display:none}
+.amt{font:600 13px Oswald,sans-serif;color:var(--cream);background:rgba(0,0,0,.35);padding:1px 8px;border-radius:99px}
+.narr{margin:14px auto 0;max-width:820px;background:var(--cream);color:#1d2a22;border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
+.narr b{flex:none;background:var(--felt2);color:var(--cream);font-size:13px;border-radius:6px;padding:2px 8px;margin-top:2px}
+.narr p{margin:0}
+.loglist{max-width:820px;margin:6px auto 0;padding:0 4px;list-style:none;font-size:13px;color:#a9c7b5}
+.hint{margin:8px auto 0;max-width:820px;background:#123e2b;border:1px solid rgba(233,196,106,.5);color:#f5ecd4;border-radius:12px;padding:10px 16px;font-size:15px}
+.hint em{font-style:normal;color:var(--gold);font-weight:800}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;align-items:center}
+.ctl .who2{flex-basis:100%;text-align:center;font-size:15px;color:var(--soft)}
+.ctl .who2 b{color:var(--gold)}
+button.chipb{width:56px;height:56px;padding:0;border-radius:50%;background:none}
+button.chipb .chip{width:56px;height:56px;font-size:15px}
+button kbd{font:600 12px Oswald,sans-serif;opacity:.6;margin-left:6px}
+.foot{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid rgba(247,241,227,.15);font-size:14px;color:var(--soft)}
+.seg{display:inline-flex;border:1.5px solid rgba(247,241,227,.5);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--cream);min-height:40px;padding:6px 12px;font-size:14px}
+.seg button.on{background:var(--cream);color:var(--felt2);font-weight:800}
+label.tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+label.tog input{width:20px;height:20px;accent-color:var(--gold)}
+.board{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 0 12px}
+.board span{background:rgba(0,0,0,.25);border-radius:99px;padding:4px 12px;font-size:14px}
+.board b{font:700 16px Oswald,sans-serif;color:var(--gold);margin-left:6px}
+a{color:var(--gold)}
+@media(max-width:600px){.table{padding-top:62px}.shoe{transform:scale(.85);transform-origin:top right}}
+@media(prefers-reduced-motion:reduce){.card.deal{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>21点双人桌</h1>
+    <p id="sub">一起坐一张桌，各自和电脑庄家比，看谁赢得多</p>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+{
+const MIN=10,MAX=1000,START=1000,DECKS=6,PEN=.75,MAXS=4,KEY='bj-duo-v1';
+const CHIPS=[{v:5,c:'#c8102e'},{v:25,c:'#1d7f46'},{v:100,c:'#1b1b1b'},{v:500,c:'#6a2c9c'}];
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUITS=['♠','♥','♦','♣'];
+const STEPS=['下注','发牌','保险 / 偷看','玩家行动','庄家行动','结算'];
+const PIDX={bet:0,deal:1,ins:2,peek:2,play:3,dealer:4,done:5};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,12);
+const fmt=n=>'$'+(Number.isInteger(n)?n:(+n.toFixed(2)).toString());
+const sgn=n=>(n>0?'+':n<0?'−':'±')+fmt(Math.abs(n));
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?60:ms));
+const rk=c=>c.slice(0,-1),cv=c=>{const r=rk(c);return r==='A'?11:'JQK'.includes(r)?10:+r};
+function val(cs){let t=0,a=0;for(const c of cs){t+=cv(c);if(rk(c)==='A')a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
+const isBJ=cs=>cs.length===2&&val(cs).t===21;
+
+/* ---------- local memory ---------- */
+let mem={pid:'',name:'',banks:{},names:{},rules:{bj:1.2,h17:true},hint:false};
+try{Object.assign(mem,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+if(!mem.pid)mem.pid='p'+Math.random().toString(36).slice(2,10);
+const saveMem=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+saveMem();
+
+/* ---------- state ---------- */
+let mode=null;          // null(lobby) | 'local' | 'host' | 'guest'
+let G=null;             // shared table state
+let shoe=[],total=0,cut=0,D=[],busy=false;   // engine-only
+let room=null,roomState='connecting',peers=[],hostPeer=null,lastHostV=-1;
+let actN=Date.now(),waitingV=-1,pend={},acted={},pBet={},hintOn=false,seen=new Set();
+
+/* ---------- engine (runs on the host / local device) ---------- */
+function shuffle(){
+  shoe=[];for(let d=0;d<DECKS;d++)for(const s of SUITS)for(const r of RANKS)shoe.push(r+s);
+  for(let i=shoe.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shoe[i],shoe[j]]=[shoe[j],shoe[i]]}
+  total=shoe.length;cut=Math.floor(total*(1-PEN));shoe.pop();
+}
+const draw=()=>{if(!shoe.length)shuffle();return shoe.pop()};
+const bjName=()=>G.rules.bj===1.2?'6赔5':'3赔2';
+function newTable(rules){G={v:0,rules:{...rules},phase:'bet',busy:false,seats:[],dealer:[],hole:false,turn:null,msg:'',log:[],round:0,shoe:[0,1,0],host:mem.name};shuffle()}
+function addSeat(pid,name){
+  if(G.seats.length>=MAXS||G.seats.some(s=>s.pid===pid))return false;
+  const b=mem.banks[pid];
+  G.seats.push({pid,name:clean(name)||'玩家',bank:typeof b==='number'&&b>=0?b:START,bet:0,last:0,ready:false,hands:[],ins:null,start:0,net:0});
+  return true;
+}
+function say(t){G.msg=t;G.log.push(t);while(G.log.length>4)G.log.shift()}
+function storeBanks(){for(const s of G.seats){mem.banks[s.pid]=(G.phase==='bet'?s.bank+s.bet:G.phase==='done'?s.bank:s.start);mem.names[s.pid]=s.name}mem.rules=G.rules;saveMem()}
+function pub(){
+  G.v++;G.busy=busy;
+  G.dealer=D.map((c,i)=>i===1&&!G.hole?'??':c);
+  G.shoe=[shoe.length,total,cut];
+  storeBanks();render();
+  if(mode==='host')push();
+  if(!busy)setTimeout(drain,0);
+}
+async function push(){
+  if(!room)return;
+  try{await room.presence({role:'host',pid:mem.pid,name:mem.name,g:G})}
+  catch(e){const g={...G,log:[]};try{await room.presence({role:'host',pid:mem.pid,name:mem.name,g})}catch(e2){}}
+}
+function drain(){for(const pid in pend){const a=pend[pid];delete pend[pid];apply(pid,a.a,a.v)}}
+const seatOf=pid=>G.seats.find(s=>s.pid===pid);
+const idxOf=pid=>G.seats.findIndex(s=>s.pid===pid);
+const canDouble=(S,H)=>H&&H.c.length===2&&!H.a&&S.bank>=H.b;
+const canSplit=(S,H)=>H&&H.c.length===2&&cv(H.c[0])===cv(H.c[1])&&S.hands.length<4&&!H.a&&S.bank>=H.b;
+const canSurr=(S,H)=>H&&S.hands.length===1&&H.c.length===2&&!H.s;
+const res=(H,r,k)=>{H.r=r;H.k=k};
+
+function apply(pid,a,v){
+  if(!G)return;
+  if(busy){pend[pid]={a,v};return}
+  const S=seatOf(pid),si=idxOf(pid);
+  if(a==='rules'){
+    if(G.phase!=='bet'&&G.phase!=='done')return;
+    if(v&&typeof v==='object'){G.rules={bj:v.bj===1.5?1.5:1.2,h17:!!v.h17}}
+    say(`牌桌规则改为：Blackjack ${bjName()}，庄家软17${G.rules.h17?'要牌':'停牌'}。`);return pub();
+  }
+  if(a==='next'){if(G.phase==='done')toBet();return}
+  if(!S)return;
+  if(a==='bet'){
+    v=+v;if(G.phase!=='bet'||S.ready||!(v>=MIN&&v<=MAX&&v<=S.bank))return;
+    S.bet=v;S.bank-=v;S.ready=true;S.last=v;say(`${S.name} 押了 ${fmt(v)}。`);pub();
+    if(G.seats.every(s=>s.ready))deal();return;
+  }
+  if(a==='unbet'){if(G.phase!=='bet'||!S.ready)return;S.bank+=S.bet;S.bet=0;S.ready=false;say(`${S.name} 收回了注码。`);return pub()}
+  if(a==='refill'){if(G.phase!=='bet'||S.ready||S.bank>=MIN)return;S.bank=START;say(`${S.name} 重新领取了 $1000 筹码。`);return pub()}
+  if(a==='leave'){if(G.phase!=='bet'&&G.phase!=='done')return;if(S.ready)S.bank+=S.bet;mem.banks[S.pid]=S.bank;G.seats.splice(si,1);say(`${S.name} 离开了座位。`);pub();if(G.phase==='bet'&&G.seats.length&&G.seats.every(s=>s.ready))deal();return}
+  if(G.phase==='ins'){
+    const h=S.hands[0];if(S.ins!==null)return;
+    if(a==='ins'){if(S.bank<h.b/2)return;S.ins=h.b/2;S.bank-=S.ins;say(`${S.name} 买了保险 ${fmt(S.ins)}。`)}
+    else if(a==='noins'){S.ins=0;say(`${S.name} 不买保险。`)}
+    else if(a==='even'){if(!isBJ(h.c))return;S.ins=0;S.bank+=h.b*2;h.d=true;h.paid=true;res(h,'平赔 1赔1','win');say(`${S.name} 拿了平赔，立刻按1赔1收回 ${fmt(h.b*2)}。`)}
+    else return;
+    pub();if(G.seats.every(s=>s.ins!==null))peek();return;
+  }
+  if(G.phase!=='play'||!G.turn||G.turn.s!==si)return;
+  play(S,a);
+}
+async function deal(){
+  busy=true;G.phase='deal';G.round++;seen.clear();
+  if(shoe.length<=cut){shuffle();say('切牌出现了，荷官重新洗 6 副牌并烧掉第一张。')}
+  D=[];G.hole=false;G.turn=null;
+  for(const s of G.seats){s.hands=[{c:[],b:s.bet}];s.ins=null;s.start=s.bank+s.bet;s.bet=0;s.net=0}
+  say(`第 ${G.round} 局：下注结束。荷官从左到右发牌，每人一张、庄家一张明牌，再每人一张、庄家一张底牌。`);pub();
+  for(let k=0;k<2;k++){for(const s of G.seats){await wait(380);s.hands[0].c.push(draw());pub()}await wait(380);D.push(draw());pub()}
+  if(rk(D[0])==='A'){
+    G.phase='ins';busy=false;
+    say('庄家明牌是 A：每个人先决定要不要买保险（拿到 Blackjack 的人可以选平赔）。');pub();return;
+  }
+  await peek();
+}
+async function peek(){
+  busy=true;
+  if(cv(D[0])>=10){
+    G.phase='peek';say(`庄家明牌是 ${D[0]}，荷官偷看底牌是不是 Blackjack……`);pub();await wait(900);
+    if(isBJ(D)){
+      G.hole=true;const parts=[];
+      for(const s of G.seats){
+        const h=s.hands[0];
+        if(s.ins>0){s.bank+=s.ins*3;parts.push(`${s.name} 保险赢 ${fmt(s.ins*2)}`)}
+        if(h.paid)continue;
+        if(isBJ(h.c)){s.bank+=h.b;res(h,'平局','')}else res(h,'输','lose');
+      }
+      say(`庄家 Blackjack！本局直接结算，没有拿 Blackjack 的人都输原注。${parts.join('，')}`);
+      return finish();
+    }
+    const lost=G.seats.filter(s=>s.ins>0).map(s=>s.name);
+    say(`底牌不是 Blackjack，游戏继续。${lost.length?lost.join('、')+' 的保险输掉。':''}`);pub();await wait(600);
+  }
+  for(const s of G.seats){
+    const h=s.hands[0];
+    if(!h.paid&&isBJ(h.c)){const w=h.b*G.rules.bj;s.bank+=h.b+w;h.d=true;h.paid=true;res(h,`Blackjack ${bjName()}`,'win');say(`${s.name} 是 Blackjack！按 ${bjName()} 赢 ${fmt(w)}，连本金拿回 ${fmt(h.b+w)}。`);pub();await wait(700)}
+  }
+  G.phase='play';G.turn={s:0,h:0};await advance();
+}
+function prompt(si,hi){
+  const S=G.seats[si],H=S.hands[hi],{t,soft}=val(H.c);
+  return `轮到 ${S.name}${S.hands.length>1?` 的第 ${hi+1} 手`:''}：${soft&&t<21?'软 ':''}${t} 点，庄家明牌 ${D[0]}。`;
+}
+async function advance(){
+  let {s,h}=G.turn;
+  while(s<G.seats.length){
+    const hs=G.seats[s].hands;
+    while(h<hs.length){
+      const H=hs[h];
+      if(H.c.length===1){busy=true;G.turn={s,h};pub();await wait(420);H.c.push(draw());if(H.a||val(H.c).t===21)H.d=true}
+      if(!H.d){G.turn={s,h};busy=false;say(prompt(s,h));pub();return}
+      h++;
+    }
+    s++;h=0;
+  }
+  G.turn=null;await dealerPlay();
+}
+async function play(S,a){
+  const H=S.hands[G.turn.h];if(!H||H.d)return;
+  if(a==='hit'){
+    const c=draw();H.c.push(c);const {t}=val(H.c);
+    if(t>21){H.d=H.bust=true;res(H,'爆牌','lose');say(`${S.name} 要到 ${c}，${t} 点爆牌，输掉 ${fmt(H.b)}。`)}
+    else if(t===21){H.d=true;say(`${S.name} 要到 ${c}，正好 21 点。`)}
+    else{say(`${S.name} 要到 ${c}，现在 ${val(H.c).soft?'软 ':''}${t} 点。`);return pub()}
+  }else if(a==='stand'){H.d=true;say(`${S.name} 停牌，${val(H.c).t} 点。`)}
+  else if(a==='double'){
+    if(!canDouble(S,H))return;
+    S.bank-=H.b;H.b*=2;H.x=true;const c=draw();H.c.push(c);H.d=true;const {t}=val(H.c);
+    if(t>21){H.bust=true;res(H,'爆牌','lose')}
+    say(`${S.name} 加倍到 ${fmt(H.b)}，只拿一张：${c}，${t>21?'爆牌':t+' 点'}。`);
+  }else if(a==='split'){
+    if(!canSplit(S,H))return;
+    S.bank-=H.b;const aces=rk(H.c[0])==='A',c2=H.c.pop();
+    S.hands.splice(G.turn.h+1,0,{c:[c2],b:H.b,s:true,a:aces});H.s=true;H.a=aces;
+    say(`${S.name} 分牌：一对 ${rk(c2)} 拆成两手，再放 ${fmt(H.b)}。`);
+    busy=true;pub();await wait(420);busy=false;
+    H.c.push(draw());
+    if(aces||val(H.c).t===21)H.d=true;
+    else{say(prompt(G.turn.s,G.turn.h));return pub()}
+  }else if(a==='surr'){
+    if(!canSurr(S,H))return;
+    H.d=true;H.surr=true;S.bank+=H.b/2;res(H,'投降','lose');say(`${S.name} 投降，退回一半 ${fmt(H.b/2)}。`);
+  }else return;
+  pub();busy=true;await wait(350);busy=false;
+  G.turn.h++;await advance();
+}
+const mustHit=()=>{const {t,soft}=val(D);return t<17||(G.rules.h17&&t===17&&soft)};
+async function dealerPlay(){
+  G.phase='dealer';busy=true;G.hole=true;
+  say(`所有人都行动完了。庄家翻开底牌 ${D[1]}，共 ${val(D).t} 点。`);pub();await wait(850);
+  const live=G.seats.some(s=>s.hands.some(h=>!h.bust&&!h.surr&&!h.paid));
+  if(!live){say('没有需要比牌的手牌了，庄家不用补牌。');pub()}
+  else{
+    while(mustHit()){const s17=val(D).t===17;const c=draw();D.push(c);say(`${s17?'庄家软17，按规则继续要牌':'庄家不到17点必须要牌'}：${c}，现在 ${val(D).t} 点。`);pub();await wait(850)}
+    const dt=val(D).t;say(dt>21?`庄家 ${dt} 点爆牌！没爆牌的手都赢。`:`庄家停在 ${dt} 点。`);pub();await wait(500);
+  }
+  const dt=val(D).t;
+  for(const s of G.seats)for(const h of s.hands){
+    if(h.paid||h.surr||h.bust)continue;
+    const pt=val(h.c).t;
+    if(dt>21||pt>dt){s.bank+=h.b*2;res(h,'赢 1赔1','win')}
+    else if(pt===dt){s.bank+=h.b;res(h,'平局','')}
+    else res(h,'输','lose');
+  }
+  finish();
+}
+function finish(){
+  G.phase='done';busy=false;G.turn=null;G.hole=true;
+  for(const s of G.seats)s.net=s.bank-s.start;
+  say('本局结算：'+G.seats.map(s=>`${s.name} ${sgn(s.net)}`).join('，')+'。按“下一局”继续。');
+  pub();
+}
+function toBet(){
+  G.phase='bet';D=[];G.hole=false;G.turn=null;seen.clear();
+  for(const s of G.seats){s.hands=[];s.ready=false;s.bet=0;s.ins=null}
+  if(mode==='host')seatGuests();
+  say('请下注。每个人都下好注，荷官就开始发牌。');pub();
+}
+
+/* ---------- networking ---------- */
+function presentPids(){return new Set(peers.filter(p=>p.presence&&typeof p.presence.pid==='string').map(p=>p.presence.pid))}
+function seatGuests(){
+  let changed=false;
+  if(!G||G.phase!=='bet')return false;
+  for(const p of peers){
+    const pr=p.presence||{};
+    if(p.sameTab||pr.role!=='guest'||typeof pr.pid!=='string'||pr.host!==mem.pid)continue;
+    if(!seatOf(pr.pid)&&addSeat(pr.pid,pr.name)){say(`${clean(pr.name)||'玩家'} 坐下了。`);changed=true}
+  }
+  return changed;
+}
+function onPeers(ch){
+  peers=ch.peers.slice();
+  if(mode==='host'){
+    if(ch.joined.length)push();
+    if(seatGuests())pub();
+    for(const p of peers){
+      const pr=p.presence||{};
+      if(p.sameTab||pr.role!=='guest'||pr.host!==mem.pid||!pr.act||typeof pr.act.n!=='number')continue;
+      if(pr.act.n>(acted[pr.pid]||0)){acted[pr.pid]=pr.act.n;apply(pr.pid,String(pr.act.a),pr.act.v)}
+    }
+    render();
+  }else if(mode==='guest'){
+    const h=peers.find(p=>p.presence&&p.presence.role==='host'&&p.presence.pid===hostPeer&&p.presence.g);
+    if(h){if(h.presence.g.v!==lastHostV){lastHostV=h.presence.g.v;G=h.presence.g}}
+    else G=null;
+    render();
+  }else render();
+}
+async function connect(){
+  try{
+    if(!window.claude||typeof window.claude.use!=='function')throw 0;
+    room=await window.claude.use('room');
+    if(!room)throw 0;
+    roomState='on';
+    room.onPeers(onPeers,()=>{roomState='off';render()});
+    room.onConnection(c=>{if(roomState!=='off')roomState=c?'on':'wait';render()});
+    room.presence({role:'lobby',pid:mem.pid,name:mem.name});
+  }catch(e){room=null;roomState='off'}
+  render();
+}
+function send(a,v){
+  if(mode==='guest'){actN++;waitingV=G?G.v:-1;const v0=waitingV;room.presence({role:'guest',pid:mem.pid,name:mem.name,host:hostPeer,act:{n:actN,a,v:v??null}}).catch(()=>{});setTimeout(()=>{if(waitingV===v0){waitingV=-1;render()}},4000);render();return}
+  const S=actor();apply(S?S.pid:mem.pid,a,v);
+}
+
+/* ---------- who acts on this device ---------- */
+function actor(){
+  if(!G)return null;
+  if(mode==='host'||mode==='guest'){const s=seatOf(mem.pid);return s&&needs(s)?s:null}
+  if(G.phase==='bet')return G.seats.find(s=>!s.ready)||null;
+  if(G.phase==='ins')return G.seats.find(s=>s.ins===null)||null;
+  if(G.phase==='play'&&G.turn)return G.seats[G.turn.s];
+  return null;
+}
+function needs(s){
+  if(G.busy)return false;
+  if(G.phase==='bet')return true;
+  if(G.phase==='ins')return s.ins===null;
+  if(G.phase==='play'&&G.turn)return G.seats[G.turn.s]===s;
+  return false;
+}
+
+/* ---------- strategy hint ---------- */
+function advise(S,H){
+  const u=cv(G.dealer[0]),{t,soft}=val(H.c),dbl=canDouble(S,H),Hh=G.rules.h17;
+  const Dd=(alt,why)=>dbl?['加倍',why]:[alt,alt==='停牌'?'不能加倍时改为停牌。':'不能加倍时改为要牌。'];
+  if(canSplit(S,H)){
+    const r=cv(H.c[0]);
+    if(r===11)return['分牌','一对A永远要分。'];
+    if(r===8)return['分牌','一对8是最差的16，分开更好。'];
+    if(r===9&&![7,10,11].includes(u))return['分牌','分成两手9比18点更有利。'];
+    if((r===7||r===2||r===3)&&u<=7)return['分牌','庄家偏弱，小对子分开。'];
+    if(r===6&&u<=6)return['分牌','庄家2–6易爆，分开两手6。'];
+    if(r===4&&(u===5||u===6))return['分牌','庄家5、6最易爆，一对4也分。'];
+  }
+  if(canSurr(S,H)&&!soft&&((t===16&&u>=9&&cv(H.c[0])!==8)||(t===15&&u===10)||(Hh&&u===11&&(t===15||t===17))))return['投降','赢面很低，投降只输一半。'];
+  if(soft){
+    if(t>=20)return['停牌','软20以上很强。'];
+    if(t===19)return Hh&&u===6?Dd('停牌','庄家6点又要软17，软19加倍略占优。'):['停牌','软19很强。'];
+    if(t===18){if((u>=3&&u<=6)||(Hh&&u===2))return Dd('停牌','庄家弱，软18加倍。');return u<=8?['停牌','软18够了。']:['要牌','庄家很强，软18要牌也不会爆。']}
+    if(t===17)return u>=3&&u<=6?Dd('要牌','软17不会爆，庄家弱时加倍。'):['要牌','软17太小，要牌。'];
+    if(t>=15)return u>=4&&u<=6?Dd('要牌','庄家4–6易爆，加倍。'):['要牌','软牌要牌不会爆。'];
+    return u===5||u===6?Dd('要牌','庄家5、6易爆，加倍。'):['要牌','软牌要牌不会爆。'];
+  }
+  if(t>=17)return['停牌','17点以上停牌。'];
+  if(t>=13)return u<=6?['停牌','庄家2–6容易自己爆，让庄家冒险。']:['要牌','庄家7以上很可能做成17+，必须要牌。'];
+  if(t===12)return u>=4&&u<=6?['停牌','庄家4–6最易爆，12点停牌。']:['要牌','12点爆牌概率不到三分之一，要牌。'];
+  if(t===11)return u<=10||Hh?Dd('要牌','11点最适合加倍。'):['要牌','软17停牌的桌，11对A只要牌。'];
+  if(t===10)return u<=9?Dd('要牌','10点对小牌加倍。'):['要牌','庄家10或A，10点只要牌。'];
+  if(t===9)return u>=3&&u<=6?Dd('要牌','庄家3–6偏弱，9点加倍。'):['要牌','9点不会爆，要牌。'];
+  return['要牌','8点以下一定要牌。'];
+}
+
+/* ---------- rendering ---------- */
+function cardHTML(c,key){
+  const anim=key&&!seen.has(key)?' deal':'';if(key)seen.add(key);
+  if(c==='??')return `<div class="card back${anim}"></div>`;
+  const s=c.slice(-1),r=rk(c),red=s==='♥'||s==='♦';
+  return `<div class="card${red?' red':''}${anim}"><span class="tl">${esc(r)}<br>${esc(s)}</span><span class="pip">${esc(s)}</span><span class="br">${esc(r)}<br>${esc(s)}</span></div>`;
+}
+function totHTML(cs,split){
+  if(!cs.length||cs.includes('??'))return '';
+  const {t,soft}=val(cs);
+  if(t>21)return `<span class="tot bust">爆牌 ${t}</span>`;
+  if(isBJ(cs)&&!split)return `<span class="tot bj">Blackjack</span>`;
+  return `<span class="tot">${soft&&t<21?'软 ':''}${t}</span>`;
+}
+function stackHTML(a){
+  let r=a,piles=[];
+  for(const c of [...CHIPS].reverse()){const n=Math.floor(r/c.v);if(n){piles.push([c,n]);r-=n*c.v}}
+  const ps=piles.map(([c,n])=>{const k=Math.min(n,7);return `<div class="pile" style="--h:${8+k*4}px">${Array.from({length:k},(_,i)=>`<span class="chip" style="--c:${c.c};bottom:${i*4}px"></span>`).join('')}</div>`}).join('');
+  return `<div class="stack"><div style="display:flex;gap:3px;align-items:flex-end">${ps}</div><span class="amt">${fmt(a)}</span></div>`;
+}
+function lobbyHTML(){
+  const hosts=peers.filter(p=>!p.sameTab&&p.presence&&p.presence.role==='host'&&p.presence.g);
+  const net=roomState==='off'
+    ?'<p class="status">这个页面现在<b>连不上联机</b>。联机需要：你在 claude.ai 打开这个页面右上角的分享（Share），邀请她的 Claude 账号；她登录后打开同一个链接。公开链接打开的页面不能联机。先试试下面的“同一台手机”。</p>'
+    :roomState==='connecting'?'<p class="status">正在连接联机服务…</p>'
+    :`<p class="status">联机已连上。${hosts.length?'':'还没看到别人开的桌子：让一个人先点“开一张桌”，另一个人这里就会出现“加入”。'}</p>`;
+  return `<div class="lobby">
+    <div class="panel">
+      <h2>你的名字</h2>
+      <p>会显示在你的座位上，最多 12 个字。</p>
+      <div class="row"><input type="text" id="nm" maxlength="12" value="${esc(mem.name)}" placeholder="比如：阿明"></div>
+    </div>
+    <div class="panel">
+      <h2>各用各的手机</h2>
+      <p>一个人开桌（手机当发牌机），另一个人加入。两台手机实时同步，每人只操作自己的座位。</p>
+      <div class="row">
+        <button class="pri" data-a="host"${room&&roomState!=='off'?'':' disabled'}>开一张桌</button>
+        ${hosts.map(h=>`<button data-a="join" data-h="${esc(h.presence.pid)}">加入 ${esc(clean(h.presence.name)||'对方')} 的桌子</button>`).join('')}
+      </div>
+      ${net}
+    </div>
+    <div class="panel">
+      <h2>同一台手机轮流</h2>
+      <p>坐在一起传手机：轮到谁，下面的按钮就是谁的。最多 4 人。</p>
+      <div class="row"><input type="text" id="nm2" maxlength="12" placeholder="另一位的名字"><button data-a="local">开始</button></div>
+    </div>
+  </div>
+  <p class="status" style="margin-top:18px">还不熟规则？先去 <a href="https://claude.ai/artifact/WK8fTVkS6nFGypHLnWfL2E">21点教学牌桌</a> 一个人练，荷官会解说每一步。</p>`;
+}
+function render(){
+  const app=$('app');
+  if(!mode){
+    const f=document.activeElement&&document.activeElement.id,el=f&&$(f),sel=el&&el.selectionStart!=null?[el.selectionStart,el.selectionEnd]:null,n2=$('nm2')?$('nm2').value:'';
+    app.innerHTML=lobbyHTML();
+    if($('nm2'))$('nm2').value=n2;
+    if(f&&$(f)){$(f).focus();if(sel)try{$(f).setSelectionRange(sel[0],sel[1])}catch(e){}}
+    return;
+  }
+  if(mode==='guest'&&!G){app.innerHTML=`<div class="panel"><h2>${roomState==='off'?'联机断开了':'正在等待主机…'}</h2><p>如果开桌的人关掉了页面，桌子就没了，可以回大厅重新开。</p><button data-a="lobby">回大厅</button></div>`;return}
+  const pi=PIDX[G.phase],mine=seatOf(mem.pid),act=actor();
+  const R=G.rules;
+  $('sub').textContent=`6副牌 · Blackjack ${R.bj===1.2?'6赔5':'3赔2'} · 庄家软17${R.h17?'要牌':'停牌'} · 限注 $${MIN}–$${MAX}`;
+  const [left,tot,ct]=G.shoe;
+  const seats=G.seats.map((s,si)=>{
+    const turn=G.phase==='play'&&G.turn&&G.turn.s===si;
+    const me=(mode==='host'||mode==='guest')&&s.pid===mem.pid;
+    const away=mode==='host'&&s.pid!==mem.pid&&!presentPids().has(s.pid);
+    let st='';
+    if(G.phase==='bet')st=s.ready?`已下注 ${fmt(s.bet)}`:'正在下注…';
+    else if(G.phase==='ins')st=s.ins===null?'考虑保险中…':s.ins>0?`保险 ${fmt(s.ins)}`:'不买保险';
+    else if(G.phase==='done')st=`本局 ${sgn(s.net)}`;
+    else if(turn)st='思考中…';
+    if(away)st+=' · 不在线';
+    const hands=s.hands.map((h,hi)=>`<div class="hand${turn&&G.turn.h===hi?' on':''}"><div class="cards">${h.c.map((c,ci)=>cardHTML(c,`${G.round}|${si}|${hi}|${ci}`)).join('')}</div><div>${totHTML(h.c,h.s)}</div>${stackHTML(h.b)}${h.r?`<span class="res ${h.k}">${esc(h.r)}</span>`:''}</div>`).join('');
+    return `<div class="seat${turn?' turn':''}"><div class="nm">${esc(s.name)}${me?'<em>你</em>':''}</div><div class="bk">余额 ${fmt(s.bank)}</div>${hands?`<div class="hands">${hands}</div>`:G.phase==='bet'&&s.ready?stackHTML(s.bet):''}<div class="st">${esc(st)}</div></div>`;
+  }).join('')||'<p class="lbl" style="text-align:center">还没有人坐下。</p>';
+  app.innerHTML=`
+  <div class="board">${G.seats.map(s=>`<span>${esc(s.name)}<b>${fmt(s.bank+(G.phase==='bet'?s.bet:0))}</b></span>`).join('')}</div>
+  <ol class="steps">${STEPS.map((s,i)=>`<li class="${i===pi?'on':i<pi?'past':''}">${s}</li>`).join('')}</ol>
+  <div class="table">
+    <div class="shoe"><div class="shoebox"><i style="height:${Math.max(3,left/tot*32)}px"></i><s style="bottom:${4+ct/tot*32}px"></s></div>剩 ${left} 张</div>
+    <div class="who"><div class="lbl"><b>庄家</b></div>
+      <div class="cards">${G.dealer.map((c,i)=>cardHTML(c,`${G.round}|d|${i}|${c==='??'?'b':'f'}`)).join('')}</div>
+      <div>${G.dealer.length?(G.hole?totHTML(G.dealer):`<span class="tot">明牌 ${esc(rk(G.dealer[0]))}</span>`):'<span class="lbl">等待发牌</span>'}</div></div>
+    <svg class="arc" viewBox="0 0 600 100" aria-hidden="true"><path id="a1" d="M30,16 Q300,86 570,16" fill="none"/><path id="a2" d="M80,40 Q300,102 520,40" fill="none"/>
+      <text><textPath href="#a1" startOffset="50%" text-anchor="middle">BLACKJACK PAYS ${R.bj===1.2?'6 TO 5':'3 TO 2'}</textPath></text>
+      <text class="s"><textPath href="#a2" startOffset="50%" text-anchor="middle">${R.h17?'庄家软17必须要牌':'庄家17点停牌（含软17）'} · 保险 2赔1</textPath></text></svg>
+    <div class="seats">${seats}</div>
+  </div>
+  <div class="narr"><b>荷官</b><p id="msg"></p></div>
+  <ul class="loglist" id="loglist"></ul>
+  <div class="hint" id="hint" hidden></div>
+  <div class="ctl" id="ctl">${ctlHTML(act,mine)}</div>
+  <div class="foot">${footHTML(mine)}</div>`;
+  $('msg').textContent=G.msg||'';
+  $('loglist').innerHTML=G.log.slice(0,-1).reverse().map(l=>`<li>${esc(l)}</li>`).join('');
+  if(act&&G.phase==='play'&&(hintOn||mem.hint)){const H=act.hands[G.turn.h];if(H){const [a,w]=advise(act,H);const el=$('hint');el.hidden=false;el.innerHTML=`${esc(act.name)} 的基本策略建议：<em>${a}</em>　${w}`}}
+}
+function ctlHTML(S,mine){
+  const b=(a,t,o={})=>`<button data-a="${a}" class="${o.c||''}"${o.d?' disabled':''}${o.v!=null?` data-v="${o.v}"`:''}>${t}${o.k?`<kbd>${o.k}</kbd>`:''}</button>`;
+  const wait1=mode==='guest'&&waitingV===G.v;
+  if(G.busy||wait1)return '<span class="who2">荷官操作中…</span>';
+  if((mode==='host'||mode==='guest')&&!mine)return `<span class="who2">${G.seats.length>=MAXS?'桌子坐满了，可以在旁边看。':'等下一次下注时会自动给你安排座位。'}</span>`;
+  const who=S?(mode==='local'?`<span class="who2">轮到 <b>${esc(S.name)}</b></span>`:''):'';
+  if(G.phase==='bet'){
+    if(!S)return '';
+    if(S.ready)return `<span class="who2">你已下注 ${fmt(S.bet)}，等其他人下注…</span>`+b('unbet','改注',{c:'ghost'});
+    if(S.bank<MIN)return who+b('refill','筹码不够：重新领取 $1000',{c:'pri'});
+    const p=pBet[S.pid]||0,cap=Math.min(MAX,S.bank);
+    return who+CHIPS.map(c=>`<button class="chipb" data-a="chip" data-v="${c.v}" aria-label="加 ${c.v}"${p+c.v>cap?' disabled':''}><span class="chip" style="--c:${c.c}">${c.v}</span></button>`).join('')
+      +b('clear','清空',{c:'ghost',d:!p})
+      +(S.last&&S.last<=cap&&S.last!==p?b('same','同上局 '+fmt(S.last),{c:'ghost'}):'')
+      +b('bet',p?`下注 ${fmt(p)}`:'先点筹码',{c:'pri',d:p<MIN,k:'Enter'});
+  }
+  if(G.phase==='ins'){
+    if(!S)return `<span class="who2">等其他人决定保险…</span>`;
+    const h=S.hands[0];
+    return who+(isBJ(h.c)?b('even','拿平赔（立刻1赔1）',{c:'pri'})+b('noins','不拿，继续')
+      :b('ins','买保险 '+fmt(h.b/2),{c:'pri',d:S.bank<h.b/2})+b('noins','不买（推荐）'));
+  }
+  if(G.phase==='play'){
+    if(!S){const T=G.turn&&G.seats[G.turn.s];
+      const away=mode==='host'&&T&&!presentPids().has(T.pid)&&T.pid!==mem.pid;
+      return `<span class="who2">等 <b>${esc(T?T.name:'')}</b> 操作…</span>`+(away?b('proxy','对方掉线：替TA停牌',{c:'ghost'}):'');}
+    const H=S.hands[G.turn.h];
+    return who+b('hit','要牌',{c:'pri',k:'H'})+b('stand','停牌',{c:'pri',k:'S'})+b('double','加倍',{d:!canDouble(S,H),k:'D'})+b('split','分牌',{d:!canSplit(S,H),k:'P'})+b('surr','投降',{d:!canSurr(S,H),k:'R'})+b('hint','提示',{c:'ghost'});
+  }
+  if(G.phase==='done')return b('next','下一局',{c:'pri',k:'Enter'});
+  return '';
+}
+function footHTML(mine){
+  const R=G.rules,lock=!(G.phase==='bet'&&G.seats.every(s=>!s.ready))&&G.phase!=='done';
+  const sb=(k,v,t)=>`<button data-a="rule" data-k="${k}" data-v="${v}" class="${R[k]===v?'on':''}"${lock?' disabled':''}>${t}</button>`;
+  let h=`<span>Blackjack <span class="seg">${sb('bj',1.5,'3赔2')}${sb('bj',1.2,'6赔5')}</span></span>
+    <span>庄家软17 <span class="seg">${sb('h17',false,'停牌')}${sb('h17',true,'要牌')}</span></span>
+    <label class="tog"><input type="checkbox" id="autohint"${mem.hint?' checked':''}>每步显示策略提示</label>`;
+  if(mode==='local'&&(G.phase==='bet'||G.phase==='done')){
+    h+=`<span class="row"><input type="text" id="addnm" maxlength="12" placeholder="再加一位"><button data-a="add" class="ghost"${G.seats.length>=MAXS?' disabled':''}>加入</button></span>`;
+    h+=G.seats.map(s=>`<button data-a="kick" data-p="${esc(s.pid)}" class="ghost">${esc(s.name)} 离桌</button>`).join('');
+  }
+  if(mode==='host'&&(G.phase==='bet'||G.phase==='done'))h+=G.seats.filter(s=>s.pid!==mem.pid&&!presentPids().has(s.pid)).map(s=>`<button data-a="kick" data-p="${esc(s.pid)}" class="ghost">请 ${esc(s.name)} 离桌（不在线）</button>`).join('');
+  if(mode==='guest'&&mine&&(G.phase==='bet'||G.phase==='done'))h+=`<button data-a="standup" class="ghost">离开座位</button>`;
+  h+=`<button data-a="lobby" class="ghost">回大厅</button>`;
+  if(lock)h+='<span style="flex-basis:100%;text-align:center;font-size:13px">规则只能在没人下注时修改。</span>';
+  return h;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;const a=t.dataset.a;if(!a)return;
+  const nameIn=$('nm');if(nameIn){mem.name=clean(nameIn.value);saveMem()}
+  if(a==='local'){
+    mem.name=mem.name||'玩家1';const n2=clean($('nm2').value)||'玩家2';
+    mode='local';newTable(mem.rules);addSeat(mem.pid,mem.name);addSeat('local-'+n2,n2);
+    say(`欢迎 ${G.seats.map(s=>s.name).join(' 和 ')} 入座。从左边开始轮流下注。`);pub();return;
+  }
+  if(a==='host'){
+    if(!mem.name){$('nm').focus();$('nm').placeholder='先写个名字';return}
+    mode='host';newTable(mem.rules);addSeat(mem.pid,mem.name);seatGuests();
+    say('桌子开好了。让对方打开同一个页面，点“加入”就会坐到你旁边。');pub();return;
+  }
+  if(a==='join'){
+    if(!mem.name){$('nm').focus();$('nm').placeholder='先写个名字';return}
+    mode='guest';hostPeer=t.dataset.h;lastHostV=-1;
+    room.presence({role:'guest',pid:mem.pid,name:mem.name,host:hostPeer,act:null}).catch(()=>{});
+    onPeers({peers,joined:[],left:[],updated:[]});return;
+  }
+  if(a==='lobby'){
+    if(mode==='host'&&!confirmLeave(t))return;
+    mode=null;G=null;hostPeer=null;
+    if(room)room.presence({role:'lobby',pid:mem.pid,name:mem.name,g:null,act:null,host:null}).catch(()=>{});
+    render();return;
+  }
+  if(!G)return;
+  const S=actor();
+  if(a==='chip'&&S){pBet[S.pid]=(pBet[S.pid]||0)+(+t.dataset.v);render();return}
+  if(a==='clear'&&S){pBet[S.pid]=0;render();return}
+  if(a==='same'&&S){pBet[S.pid]=S.last;render();return}
+  if(a==='bet'&&S){const v=pBet[S.pid]||0;pBet[S.pid]=0;send('bet',v);return}
+  if(a==='hint'){hintOn=true;render();return}
+  if(a==='rule'){const k=t.dataset.k,v=t.dataset.v;const r={...G.rules};r[k]=k==='bj'?+v:v==='true';send('rules',r);return}
+  if(a==='add'){const n=clean($('addnm').value);if(!n)return;const ok=addSeat('local-'+n+'-'+Date.now().toString(36),n);if(ok){if(G.phase==='done')toBet();else{say(`${n} 坐下了。`);pub()}}return}
+  if(a==='kick'){apply(t.dataset.p,'leave');return}
+  if(a==='standup'){send('leave');return}
+  if(a==='proxy'){const T=G.seats[G.turn.s];apply(T.pid,'stand');return}
+  if(a==='unbet'){send('unbet');return}
+  hintOn=false;
+  send(a);
+});
+function confirmLeave(t){
+  if(t.dataset.sure)return true;
+  t.dataset.sure='1';t.textContent='再点一次：关桌（对方也会离开）';return false;
+}
+document.addEventListener('change',e=>{if(e.target.id==='autohint'){mem.hint=e.target.checked;saveMem();render()}});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea')||e.metaKey||e.ctrlKey)return;
+  const m={h:'hit',s:'stand',d:'double',p:'split',r:'surr',enter:G&&G.phase==='done'?'next':'bet'}[e.key.toLowerCase()];
+  if(!m)return;const btn=document.querySelector(`#ctl button[data-a="${m}"]`);if(btn&&!btn.disabled){e.preventDefault();btn.click()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='nm'){mem.name=clean(e.target.value);saveMem();if(room&&!mode)room.presence({role:'lobby',pid:mem.pid,name:mem.name}).catch(()=>{})}});
+
+render();
+setTimeout(connect,0);
+}
+</script>
+</body>
+</html>
